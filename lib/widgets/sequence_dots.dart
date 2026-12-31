@@ -66,6 +66,7 @@ class SequenceDots extends StatelessWidget {
                         // out in red, until the sequence is heard again.
                         ? _Dot(
                             color: colors.notes[game.wrong!],
+                            ink: colors.inks[game.wrong!],
                             disc: colors.disc,
                             name: null,
                             filled: false,
@@ -73,6 +74,7 @@ class SequenceDots extends StatelessWidget {
                           )
                         : _Dot(
                             color: colors.notes[sequence[i]],
+                            ink: colors.inks[sequence[i]],
                             disc: colors.disc,
                             name: labels.shownName(sequence[i]),
                             // While the child repeats, the dots not yet
@@ -96,6 +98,7 @@ class SequenceDots extends StatelessWidget {
 class _Dot extends StatelessWidget {
   const _Dot({
     required this.color,
+    required this.ink,
     required this.disc,
     required this.name,
     required this.filled,
@@ -104,6 +107,10 @@ class _Dot extends StatelessWidget {
   });
 
   final Color color;
+
+  /// The colour of the name when the dot is filled; on an empty one it is
+  /// that of the note.
+  final Color ink;
   final Color disc;
   final String? name;
   final bool filled;
@@ -116,10 +123,8 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelMedium!.copyWith(
-      fontWeight: FontWeight.w700,
-      color: filled ? RoundColors.inkOn(color) : NoteColors.inkOnDark,
-    );
+    final style = Theme.of(context).textTheme.labelMedium!
+        .copyWith(fontWeight: FontWeight.w700, color: filled ? ink : color);
     // No motion: a dot changes at once.
     return Container(
       margin: const EdgeInsets.all(1),

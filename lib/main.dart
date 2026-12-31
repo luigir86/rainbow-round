@@ -29,8 +29,8 @@ Future<void> main() async {
   }
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
-      'Edwin',
-    ], await rootBundle.loadString('assets/fonts/OFL-Edwin.txt'));
+      'Google Sans Flex',
+    ], await rootBundle.loadString('assets/fonts/OFL-GoogleSansFlex.txt'));
     yield const LicenseEntryWithLineBreaks(
       ['Salamander Grand Piano V3'],
       'Piano recordings by Alexander Holm, released into the public domain '

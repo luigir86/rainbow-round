@@ -8,7 +8,7 @@ import '../audio/note_player.dart';
 
 /// Where the game is. Only in [yourTurn] (and in free play) can the
 /// circle be played, and only then does it have its colours: in every
-/// other phase it is only bare edges and touches do nothing.
+/// other phase it is only grey and touches do nothing.
 enum Phase {
   /// Free play: every touch plays its note.
   free,

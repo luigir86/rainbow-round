@@ -7,7 +7,6 @@ import '../app/theme.dart';
 import '../game/game_controller.dart';
 import '../game/notes.dart';
 import '../l10n/app_localizations.dart';
-import 'dial.dart';
 
 /// What the instrument on the screen shares, whatever its shape (the
 /// circle or the xylophone): the game it plays and how notes are named.
@@ -33,13 +32,13 @@ abstract class InstrumentView extends StatefulWidget {
 /// the circle, the button over the xylophone.
 typedef PhaseLook = ({IconData? icon, String label, bool startable});
 
-/// How a note is drawn now: its fill, its edge, and the ink of its
-/// name, null when the name is not written.
-typedef NoteLook = ({Color fill, Color edge, double edgeWidth, Color? ink});
+/// How a note is drawn now: its fill, and the ink of its name, null when
+/// the name is not written.
+typedef NoteLook = ({Color fill, Color? ink});
 
 /// The behaviour every shape shares: a note under each finger, the
-/// middle that plays the sequence, the bare edges of an instrument that
-/// cannot be played. Nothing moves by itself.
+/// middle that plays the sequence, the grey of an instrument that cannot
+/// be played. Nothing moves by itself.
 abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
   /// The note under each finger.
   final _fingers = <int, int>{};
@@ -144,41 +143,21 @@ abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
   }
 
   /// How note [i] is drawn now. While the instrument cannot be played it is
-  /// only its edge, as what is off in Low End, and the note that sounds is
-  /// filled with its colour; while it can, the notes have their colours and
-  /// the one touched lights up. Its size never changes.
+  /// grey, and only the note that sounds shows its colour; while it can, the
+  /// notes have their colours and the one touched is fuller. Its size and
+  /// its shape never change.
   NoteLook noteLook(int i, RoundColors colors) {
     final game = widget.game;
-    const width = DialGeometry.edgeWidth;
-    if (!game.isActive(i)) {
-      return (
-        fill: colors.disc,
-        edge: colors.edgeOff,
-        edgeWidth: width,
-        ink: null,
-      );
-    }
+    if (!game.isActive(i)) return (fill: colors.off, ink: null);
     final lit = game.lit.contains(i);
     if (!lit && !game.playable) {
-      return (
-        fill: colors.disc,
-        edge: colors.edge,
-        edgeWidth: width,
-        ink: colors.asleepInk,
-      );
+      return (fill: colors.asleep, ink: colors.asleepInk);
     }
-    final touched = lit && game.playable;
-    final fill = touched ? colors.lit(i) : colors.notes[i];
     return (
-      fill: fill,
-      edge: touched ? colors.activeFill : fill,
-      edgeWidth: touched ? touchedEdge : width,
-      ink: RoundColors.inkOn(fill),
+      fill: lit && game.playable ? colors.played[i] : colors.notes[i],
+      ink: colors.inks[i],
     );
   }
-
-  /// The edge of the note under a finger.
-  static const touchedEdge = 4.0;
 }
 
 /// Writes the names of the notes, each in the middle of its own at [at], in

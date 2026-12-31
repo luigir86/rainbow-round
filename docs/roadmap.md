@@ -4,7 +4,7 @@ L'unico elenco di lavoro del progetto, come in Low End: dice **cosa si prende da
 
 ## L'idea in una frase
 
-Rainbow Round è **un quadrante di Low End con i colori**: stesso cerchio, stesso centro, stesse impostazioni, ma colori suoi. Low End è uno strumento per musicisti, con molti comandi; qui ne resta uno solo.
+Rainbow Round è **un quadrante di Low End con i colori**: stessa struttura e stesse impostazioni, ma forme, colori e caratteri suoi, da Material 3 Expressive. Low End è uno strumento per musicisti, con molti comandi; qui ne resta uno solo.
 
 Tre colori con un significato fisso:
 
@@ -18,8 +18,7 @@ Tre colori con un significato fisso:
 | --- | --- |
 | Un tema fatto di pochi colori, da cui nascono tutte le sfumature | uguale, con un tema solo: antracite |
 | Material 3 Expressive (`material_ui`), Flutter 3.50.4 | uguale |
-| Il quadrante: anello da 0,55 a 0,97 del raggio, centro da 0,52, angoli morbidi | uguale, con sette spicchi |
-| Quello che è spento è solo un bordo | il cerchio quando non si può suonare |
+| Il quadrante: un anello di spicchi con un centro che si tocca | uguale, con sette spicchi molto più tondi e il centro a sette petali |
 | Le caselle non cambiano misura quando si accendono | uguale: cambia il colore, niente si muove |
 | Impostazioni a gruppi, con un menu per ogni scelta | uguali, tutte in maiuscolo |
 | Foglio di stile, prove di contrasto e di accessibilità | uguali, più piccoli |
@@ -28,6 +27,7 @@ Tre colori con un significato fisso:
 ## Cosa non si prende, perché va contro i tre principi
 
 - **Il bronzo e l'ebano**: non adatti a un'app per bambini (Luigi, 31/12). Al loro posto l'antracite, neutro, con le note in colori pastello.
+- **Gli spicchi con gli angoli quasi vivi e il carattere Edwin**: troppo spigolosi (Luigi, 31/12). Al loro posto angoli grandi, niente bordi e Google Sans Flex, tondo.
 - **Le schede e lo scorrimento laterale**: qui c'è una schermata sola.
 - **Le tre righe di comandi sotto il cerchio**: resta solo la riga della sequenza, che si guarda e non si tocca.
 - **L'ingranaggio che si apre con un tocco**: qui va tenuto premuto, perché un bambino non lo apra per caso.
@@ -39,7 +39,7 @@ Il codice in comune si **copia**, non si mette in una libreria condivisa: Low En
 
 ## In ordine
 
-1. **La base di Low End** (fatta sul ramo, da provare): tema antracite, note pastello, cerchio, puntini, impostazioni, prove.
+1. **La base di Low End** (fatta sul ramo, da provare): tema antracite, note pastello, cerchio tondo, puntini, impostazioni, prove.
 2. **L'identità**: un'icona propria (oggi c'è ancora quella di Flutter) e l'apertura senza lampi. Proposta: il cerchio dei sette colori pastello sull'antracite.
 3. **I brani**: una decina di melodie vere sulle sette note, al posto delle sequenze a caso. Lo stesso gioco, lo stesso schermo; il brano si sceglie nelle impostazioni.
 4. **La pubblicazione**: firma, scheda del Play Store e test interno, con i flussi di lavoro di Low End.

@@ -150,8 +150,9 @@ class _XylophonePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // The bars have round ends, as every full shape of Material.
     final radius = Radius.circular(
-      math.min(RoundShape.radius, geometry.barWidth * 0.3),
+      math.min(RoundShape.radius, geometry.barWidth / 2),
     );
 
     // The button of the state.
@@ -162,21 +163,10 @@ class _XylophonePainter extends CustomPainter {
     canvas.drawRRect(button, Paint()..color = middle);
 
     for (var i = 0; i < geometry.count; i++) {
-      final look = looks[i];
-      final rect = geometry.bar(i);
-      canvas
-        ..drawRRect(
-          RRect.fromRectAndRadius(rect, radius),
-          Paint()..color = look.fill,
-        )
-        ..drawRRect(
-          // The edge stays inside the bar, so that it never grows.
-          RRect.fromRectAndRadius(rect.deflate(look.edgeWidth / 2), radius),
-          Paint()
-            ..color = look.edge
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = look.edgeWidth,
-        );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(geometry.bar(i), radius),
+        Paint()..color = looks[i].fill,
+      );
     }
     paintNoteNames(
       canvas,

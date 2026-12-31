@@ -10,7 +10,7 @@ import 'style.dart';
 /// each colour means one thing: one for **what can be touched**, one for
 /// **what is active**, and a colour of the rainbow is always a note.
 abstract final class NoteColors {
-  /// The names on the light notes and on the dark ones.
+  /// What is written on a light fill and on a dark one that is not a note.
   static const inkOnLight = Color(0xFF1B1D2A);
   static const inkOnDark = Color(0xFFFAF7F0);
 
@@ -19,20 +19,45 @@ abstract final class NoteColors {
   static const error = Color(0xFFEB3B41);
 
   /// The notes from C to B, round the rainbow in pastels, with no orange
-  /// (too close to the coral of the C). Luigi, 31 December 2026: the full
-  /// colours they replace were a punch in the eye.
+  /// (too close to the coral of the C).
   ///
-  /// They were picked by lightness and hue (OKLCH), the lighter and the
-  /// deeper ones taking turns, so that two neighbours are also told apart
-  /// by a colour-blind child: `theme_test.dart` measures it.
+  /// Made as Material makes its tonal palettes: in HCT, all with nearly the
+  /// same chroma (46), so that no note shouts over the others, and light
+  /// (tones 76 to 91). The tones are not all the same on purpose: with one
+  /// tone, the G and the A are one colour to eyes that do not see red. A
+  /// deeper and a lighter note take turns instead (`theme_test.dart`).
   static const rainbow = [
-    Color(0xFFFA9182), // C, coral
-    Color(0xFFF9E6A1), // D, butter
-    Color(0xFF85D9B2), // E, mint
-    Color(0xFFAEECF9), // F, ice
-    Color(0xFF90AAEF), // G, periwinkle
-    Color(0xFFDAC2FE), // A, lilac
-    Color(0xFFE291D4), // B, orchid
+    Color(0xFFFFA491), // C, coral
+    Color(0xFFFFE48A), // D, butter
+    Color(0xFF7CD9A3), // E, mint
+    Color(0xFFB1EBFF), // F, sky
+    Color(0xFFA4B9FF), // G, periwinkle
+    Color(0xFFE6D2FF), // A, lilac
+    Color(0xFFFAA6E6), // B, pink
+  ];
+
+  /// Each note while a finger plays it: the same hue, a little fuller and
+  /// 13 tones deeper.
+  static const played = [
+    Color(0xFFEE745C), // C, coral
+    Color(0xFFE1BE36), // D, butter
+    Color(0xFF33B979), // E, mint
+    Color(0xFF5DCCEB), // F, sky
+    Color(0xFF7194FA), // G, periwinkle
+    Color(0xFFC9A5FF), // A, lilac
+    Color(0xFFDE7BCB), // B, pink
+  ];
+
+  /// The name of each note on its colour: the same hue at tone 20, as
+  /// Material writes on a colour of a dark theme.
+  static const inks = [
+    Color(0xFF5F1609), // C, coral
+    Color(0xFF3B2F00), // D, butter
+    Color(0xFF003920), // E, mint
+    Color(0xFF003642), // F, sky
+    Color(0xFF002A77), // G, periwinkle
+    Color(0xFF3D2068), // A, lilac
+    Color(0xFF580F50), // B, pink
   ];
 }
 
@@ -45,10 +70,12 @@ class RoundColors extends ThemeExtension<RoundColors> {
     required this.onPressFill,
     required this.activeFill,
     required this.onActiveFill,
-    required this.edge,
-    required this.edgeOff,
+    required this.asleep,
+    required this.off,
     required this.asleepInk,
     required this.notes,
+    required this.played,
+    required this.inks,
   });
 
   /// The disc of the circle: the ground itself.
@@ -62,27 +89,24 @@ class RoundColors extends ThemeExtension<RoundColors> {
   final Color activeFill;
   final Color onActiveFill;
 
-  /// The edge of a slice that cannot be played now (3 : 1 on the disc).
-  final Color edge;
+  /// The fill of a note that cannot be played now: grey, a little lighter
+  /// than the ground.
+  final Color asleep;
 
-  /// The edge of a slice switched off in the settings: barely there.
-  final Color edgeOff;
+  /// The fill of a note switched off in the settings: barely there.
+  final Color off;
 
-  /// The name on a slice that cannot be played now (4.5 : 1 on the disc).
+  /// The name on a slice that cannot be played now (4.5 : 1 on [asleep]).
   final Color asleepInk;
 
-  /// The colour of each of the seven notes, from C to B.
+  /// The colour of each of the seven notes, from C to B: at rest, under a
+  /// finger, and of its name.
   final List<Color> notes;
+  final List<Color> played;
+  final List<Color> inks;
 
   static RoundColors of(BuildContext context) =>
       Theme.of(context).extension<RoundColors>()!;
-
-  /// [note] under a finger: lighter, as if a light came on under it.
-  Color lit(int note) => Color.lerp(notes[note], Colors.white, 0.6)!;
-
-  /// The ink that reads best on [background]: the name of a note on its
-  /// colour, light on the dark notes and dark on the light ones.
-  static Color inkOn(Color background) => _readableOn(background);
 
   @override
   RoundColors copyWith({
@@ -91,38 +115,45 @@ class RoundColors extends ThemeExtension<RoundColors> {
     Color? onPressFill,
     Color? activeFill,
     Color? onActiveFill,
-    Color? edge,
-    Color? edgeOff,
+    Color? asleep,
+    Color? off,
     Color? asleepInk,
     List<Color>? notes,
+    List<Color>? played,
+    List<Color>? inks,
   }) => RoundColors(
     disc: disc ?? this.disc,
     pressFill: pressFill ?? this.pressFill,
     onPressFill: onPressFill ?? this.onPressFill,
     activeFill: activeFill ?? this.activeFill,
     onActiveFill: onActiveFill ?? this.onActiveFill,
-    edge: edge ?? this.edge,
-    edgeOff: edgeOff ?? this.edgeOff,
+    asleep: asleep ?? this.asleep,
+    off: off ?? this.off,
     asleepInk: asleepInk ?? this.asleepInk,
     notes: notes ?? this.notes,
+    played: played ?? this.played,
+    inks: inks ?? this.inks,
   );
 
   @override
   RoundColors lerp(RoundColors? other, double t) {
     if (other == null) return this;
     Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    List<Color> mixAll(List<Color> a, List<Color> b) => [
+      for (final (i, color) in a.indexed) mix(color, b[i]),
+    ];
     return RoundColors(
       disc: mix(disc, other.disc),
       pressFill: mix(pressFill, other.pressFill),
       onPressFill: mix(onPressFill, other.onPressFill),
       activeFill: mix(activeFill, other.activeFill),
       onActiveFill: mix(onActiveFill, other.onActiveFill),
-      edge: mix(edge, other.edge),
-      edgeOff: mix(edgeOff, other.edgeOff),
+      asleep: mix(asleep, other.asleep),
+      off: mix(off, other.off),
       asleepInk: mix(asleepInk, other.asleepInk),
-      notes: [
-        for (var i = 0; i < notes.length; i++) mix(notes[i], other.notes[i]),
-      ],
+      notes: mixAll(notes, other.notes),
+      played: mixAll(played, other.played),
+      inks: mixAll(inks, other.inks),
     );
   }
 }
@@ -180,18 +211,20 @@ abstract final class RoundTheme {
         onPressFill: _readableOn(p.touch),
         activeFill: p.active,
         onActiveFill: onActive,
-        edge: shade(0.585),
-        edgeOff: shade(0.18),
+        asleep: shade(0.12),
+        off: shade(0.04),
         asleepInk: shade(0.76),
         notes: NoteColors.rainbow,
+        played: NoteColors.played,
+        inks: NoteColors.inks,
       ),
     );
   }
 
   static ThemeData _build(ColorScheme scheme, RoundColors colors) {
     return ThemeData(
-      // Edwin (SIL OFL), the font of Low End, bundled in assets/fonts.
-      fontFamily: 'Edwin',
+      // Google Sans Flex with round ends (SIL OFL), in assets/fonts.
+      fontFamily: RoundType.family,
       colorScheme: scheme,
       textTheme: RoundType.textTheme,
       scaffoldBackgroundColor: scheme.surface,
@@ -213,7 +246,7 @@ abstract final class RoundTheme {
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'Edwin',
+          fontFamily: RoundType.family,
           fontSize: RoundType.title,
           color: scheme.onSurface,
           fontWeight: FontWeight.w700,

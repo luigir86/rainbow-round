@@ -27,9 +27,9 @@ Future<void> loadFont(String family, List<String> files) async {
 
 void main() {
   setUpAll(() async {
-    await loadFont('Edwin', [
-      'assets/fonts/Edwin-Roman.otf',
-      'assets/fonts/Edwin-Bold.otf',
+    await loadFont('GoogleSansFlexRounded', [
+      for (final weight in ['Regular', 'Medium', 'Bold'])
+        'assets/fonts/GoogleSansFlexRounded-$weight.ttf',
     ]);
     final sdk = File(Platform.resolvedExecutable)
         .parent

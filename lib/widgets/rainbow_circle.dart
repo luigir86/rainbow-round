@@ -6,20 +6,86 @@ import 'package:material_ui/material_ui.dart';
 import '../app/theme.dart';
 import '../game/game_controller.dart';
 import '../game/notes.dart';
-import 'dial.dart';
 import 'instrument.dart';
 
-/// Where the parts of the circle are: the ring and the middle of Low End's
-/// dial ([DialGeometry]), as fractions of the radius.
+/// Where the parts of the circle are, as fractions of its radius unless
+/// said otherwise, and the shape of its slices.
 abstract final class CircleGeometry {
-  /// The hub in the middle, which shows the state and starts a game.
-  static const hub = DialGeometry.hubFraction;
+  /// The ring of the slices.
+  static const inner = 0.54;
+  static const outer = 0.98;
 
-  /// The fill of the hub stops a little before the slices.
-  static const hubFill = 0.46;
+  /// The hub in the middle, which shows the state and starts a game: where
+  /// it is touched, and its fill, clear of the slices.
+  static const hub = 0.52;
+  static const hubFill = 0.45;
 
-  /// The corners of the slices, in dp: those of the metronome's beats.
-  static const corner = 9.0;
+  /// The icon of the hub.
+  static const icon = 0.42;
+
+  /// The corners of a slice, away from the middle and towards it, and the
+  /// gap between two slices: the same width all along, in dp. On a small
+  /// circle the corners shrink with it.
+  static const corner = 26.0;
+  static const innerCorner = 14.0;
+  static const gap = 8.0;
+
+  /// The shape of the hub: Material's cookie with seven sides, one for each
+  /// note.
+  static final hubShape = MaterialShapeBorder(
+    shape: MaterialShapes.cookie7Sided,
+  );
+
+  /// The outline of slice [note] of [count] in a circle of [size]: a piece
+  /// of the ring whose four corners are arcs of a circle that touch both
+  /// of its sides.
+  static Path slice(int note, Size size, int count) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final rIn = radius * inner, rOut = radius * outer;
+    final scale = math.min(1.0, radius / 170);
+    final cOut = corner * scale, cIn = innerCorner * scale;
+    final half = math.pi / count;
+    final middle = angleOf(note, count);
+    final a0 = middle - half, a1 = middle + half;
+    // How far from the slice's side, seen from the centre, its corners turn.
+    final dOut = math.asin((gap / 2 + cOut) / (rOut - cOut));
+    final dIn = math.asin((gap / 2 + cIn) / (rIn + cIn));
+    Rect ring(double r) => Rect.fromCircle(center: center, radius: r);
+    Rect turn(double r, double angle, double corner) => Rect.fromCircle(
+      center: center + Offset.fromDirection(angle, r),
+      radius: corner,
+    );
+    const quarter = math.pi / 2;
+    return Path()
+      ..arcTo(ring(rOut), a0 + dOut, 2 * (half - dOut), true)
+      ..arcTo(
+        turn(rOut - cOut, a1 - dOut, cOut),
+        a1 - dOut,
+        quarter + dOut,
+        false,
+      )
+      ..arcTo(
+        turn(rIn + cIn, a1 - dIn, cIn),
+        a1 + quarter,
+        quarter - dIn,
+        false,
+      )
+      ..arcTo(ring(rIn), a1 - dIn, -2 * (half - dIn), false)
+      ..arcTo(
+        turn(rIn + cIn, a0 + dIn, cIn),
+        a0 + dIn + math.pi,
+        quarter - dIn,
+        false,
+      )
+      ..arcTo(
+        turn(rOut - cOut, a0 + dOut, cOut),
+        a0 - quarter,
+        quarter + dOut,
+        false,
+      )
+      ..close();
+  }
 
   /// Where the name of a note is written: the middle of the ring.
   static const label = 0.76;
@@ -100,9 +166,7 @@ class _RainbowCircleState extends InstrumentViewState<RainbowCircle> {
                     ),
                   ),
                 ),
-                Center(
-                  child: stateIcon(context, radius * CircleGeometry.hubFill),
-                ),
+                Center(child: stateIcon(context, radius * CircleGeometry.icon)),
               ],
             ),
           );
@@ -140,43 +204,37 @@ class _CirclePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dial = DialGeometry(size);
-    final step = 2 * math.pi / count;
-    for (var i = 0; i < count; i++) {
-      final look = looks[i];
-      // A wide edge stays inside the slice, so that it never grows.
-      final inset = (look.edgeWidth - DialGeometry.edgeWidth) / 2;
-      dial.paintSegment(
-        canvas,
-        startAngle: step * (i - 0.5) + DialGeometry.gap / 2,
-        sweep: step - DialGeometry.gap,
-        color: look.fill,
-        corner: CircleGeometry.corner,
-      );
-      dial.paintSegment(
-        canvas,
-        startAngle:
-            step * (i - 0.5) + DialGeometry.gap / 2 + inset / dial.ringOuter,
-        sweep: step - DialGeometry.gap - 2 * inset / dial.ringOuter,
-        inner: dial.ringInner + inset,
-        outer: dial.ringOuter - inset,
-        color: look.edge,
-        stroke: look.edgeWidth,
-        corner: CircleGeometry.corner,
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    for (final (i, look) in looks.indexed) {
+      canvas.drawPath(
+        CircleGeometry.slice(i, size, count),
+        Paint()..color = look.fill,
       );
     }
     paintNoteNames(
       canvas,
       names: [for (var i = 0; i < count; i++) labels.shownName(i)],
-      at: (i) => dial.ringPoint(step * i),
-      room: dial.radius * 0.4,
+      at: (i) =>
+          center +
+          Offset.fromDirection(
+            CircleGeometry.angleOf(i, count),
+            radius * CircleGeometry.label,
+          ),
+      room: radius * 0.4,
       style: text,
       inks: [for (final look in looks) look.ink],
       scaler: textScaler,
     );
-    canvas.drawCircle(
-      dial.center,
-      dial.radius * CircleGeometry.hubFill,
+    canvas.drawPath(
+      CircleGeometry.hubShape.getOuterPath(
+        // Up a little: a shape with seven sides has its middle under that
+        // of the box round it.
+        Rect.fromCircle(
+          center: center.translate(0, -radius * CircleGeometry.hubFill * 0.05),
+          radius: radius * CircleGeometry.hubFill,
+        ),
+      ),
       Paint()..color = middle,
     );
   }

@@ -1,6 +1,6 @@
 # Style sheet
 
-What Rainbow Round looks like. It is Low End's style sheet (`docs/style.md` there) with one control instead of many: sizes in `lib/app/style.dart`, colours in `lib/app/theme.dart` and `lib/app/palette.dart`, the geometry of the circle in `lib/widgets/dial.dart`. `test/style_test.dart` fails if a colour or a font size is written anywhere else; `test/theme_test.dart` and `test/accessibility_test.dart` check contrast, touch targets and labels.
+What Rainbow Round looks like: Material 3 Expressive, dark, with one control. The structure is that of Low End's style sheet (`docs/style.md` there): sizes in `lib/app/style.dart`, colours in `lib/app/theme.dart` and `lib/app/palette.dart`, the shape of the circle in `CircleGeometry` (`lib/widgets/rainbow_circle.dart`). `test/style_test.dart` fails if a colour or a font size is written anywhere else; `test/theme_test.dart` and `test/accessibility_test.dart` check contrast, touch targets and labels.
 
 ## Colour
 
@@ -9,10 +9,10 @@ Always dark, flat fills, no gradients. Each colour means one thing:
 | Meaning | Role |
 | --- | --- |
 | What can be touched: the middle with the ear | `RoundColors.pressFill`, the palette's `touch` |
-| What is active: the ring round the note to play now, the edge of the note under a finger, the star, the choice taken in a menu | `RoundColors.activeFill`, the palette's `active` |
-| A note, and nothing else | `RoundColors.notes` |
-| What cannot be played now | only its edge (`edge`, 3 : 1) and its name (`asleepInk`, 4.5 : 1) |
-| What is switched off in the settings | a faint edge (`edgeOff`), no name |
+| What is active: the ring round the note to play now, the star, the choice taken in a menu | `RoundColors.activeFill`, the palette's `active` |
+| A note, and nothing else | `RoundColors.notes`; under a finger `played`; its name `inks` |
+| What cannot be played now | grey (`asleep`) with its name (`asleepInk`, 4.5 : 1) |
+| What is switched off in the settings | barely there (`off`), no name |
 | A wrong note | a red cross (`ColorScheme.error`) over its colour |
 | The ground and the disc | the palette's `ground`; blocks, borders and muted text are the ground mixed towards its `tint`, in Low End's amounts |
 
@@ -26,21 +26,28 @@ Neutral, so that the only colours on the screen are the notes. Five colours in o
 
 ### Notes
 
-Pastels, with dark names: `NoteColors.rainbow` in `theme.dart`. A note under a finger goes most of the way to white, with a pale edge.
+Pastels made as Material makes its tonal palettes, in HCT (hue, chroma, tone): `NoteColors` in `theme.dart`.
 
-| C | D | E | F | G | A | B |
-| --- | --- | --- | --- | --- | --- | --- |
-| coral `#FA9182` | butter `#F9E6A1` | mint `#85D9B2` | ice `#AEECF9` | periwinkle `#90AAEF` | lilac `#DAC2FE` | orchid `#E291D4` |
+| | C coral | D butter | E mint | F sky | G periwinkle | A lilac | B pink |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| At rest | `#FFA491` | `#FFE48A` | `#7CD9A3` | `#B1EBFF` | `#A4B9FF` | `#E6D2FF` | `#FAA6E6` |
+| Under a finger | `#EE745C` | `#E1BE36` | `#33B979` | `#5DCCEB` | `#7194FA` | `#C9A5FF` | `#DE7BCB` |
+| Name | `#5F1609` | `#3B2F00` | `#003920` | `#003642` | `#002A77` | `#3D2068` | `#580F50` |
 
-They were picked in OKLCH, the lighter and the deeper taking turns. `theme_test.dart` checks the names (4.5 : 1), the ground (3 : 1) and the distance between neighbours, for normal and for colour-blind eyes.
+- **At rest**: nearly the same chroma for all (40 to 48), so that none shouts over the others, and light tones (76 to 91).
+- The tones are not all the same on purpose. With one tone, G and A are the same colour to eyes that do not see red, and A and B nearly so to eyes that do not see green: a deeper and a lighter note take turns instead.
+- **Under a finger**: the same hue, a little fuller, 13 tones deeper.
+- **Name**: the same hue at tone 20, not black.
+
+`theme_test.dart` checks the names (4.5 : 1), the ground (3 : 1), and that neighbours, and a note at rest and played, are told apart by normal and by colour-blind eyes.
 
 ## The circle
 
-Low End's dial: a ring from 0.55 to 0.97 of the radius, a middle of 0.52 (its fill stops at 0.46, clear of the ring), corners of 9 dp, at most 420 dp wide. **Nothing changes size or place**: a note lights up by its colour, and every dot of the sequence has its place from the start.
+A ring from 0.54 to 0.98 of the radius, at most 420 dp wide. The slices are filled, without edges, with very round corners (26 dp outside, 14 towards the middle) and the same 8 dp between them all along. The middle is Material's cookie with seven sides, one for each note. The bars of the xylophone have round ends. **Nothing changes size or place**: a note lights up by its colour, and every dot of the sequence has its place from the start.
 
 ## Type
 
-Edwin, regular and bold only. Every visible text in capitals. The names of the notes are `headlineSmall` (24), bold; on the xylophone they all shrink together when the widest does not fit. Settings: `bodyLarge` (16), group titles `titleSmall` (14), hints `bodySmall` (13), the smallest size there is.
+Google Sans Flex, the font of Material 3 Expressive, with its strokes and corners round (`ROND` 100); three weights, cut from the variable font for Latin letters. Every visible text in capitals. The names of the notes are `headlineSmall` (28), bold; on the xylophone they all shrink together when the widest does not fit. Settings: `bodyLarge` (16), group titles `titleSmall` (14), hints `bodySmall` (13), the smallest size there is.
 
 ## Settings
 

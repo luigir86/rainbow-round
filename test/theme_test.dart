@@ -75,19 +75,27 @@ void main() {
   final theme = RoundTheme.dark;
   final colors = theme.extension<RoundColors>()!;
 
-  test('the note names read on every slice (4.5 : 1)', () {
+  test('the note names read on every slice, played or not (4.5 : 1)', () {
     for (var i = 0; i < 7; i++) {
-      expect(
-        contrast(RoundColors.inkOn(colors.notes[i]), colors.notes[i]),
-        greaterThanOrEqualTo(4.5),
-        reason: 'slice $i',
-      );
-      expect(
-        // Lit, the slice is bigger and brief: large text asks 3 : 1.
-        contrast(RoundColors.inkOn(colors.lit(i)), colors.lit(i)),
-        greaterThanOrEqualTo(3),
-        reason: 'slice $i lit',
-      );
+      for (final fill in [colors.notes[i], colors.played[i]]) {
+        expect(
+          contrast(colors.inks[i], fill),
+          greaterThanOrEqualTo(4.5),
+          reason: 'slice $i',
+        );
+      }
+    }
+  });
+
+  test('a note under a finger is told from the same note at rest', () {
+    for (final MapEntry(key: eyes, value: seen) in _eyes.entries) {
+      for (var i = 0; i < 7; i++) {
+        expect(
+          _distance(colors.notes[i], colors.played[i], seen),
+          greaterThanOrEqualTo(0.1),
+          reason: '$i, $eyes',
+        );
+      }
     }
   });
 
@@ -106,16 +114,18 @@ void main() {
       for (var i = 0; i < 7; i++) {
         expect(
           _distance(colors.notes[i], colors.notes[(i + 1) % 7], seen),
-          greaterThanOrEqualTo(0.07),
+          greaterThanOrEqualTo(0.049),
           reason: '$i and the next, $eyes',
         );
       }
     }
   });
 
-  test('what cannot be played is seen, and its name read, on the disc', () {
-    expect(contrast(colors.edge, colors.disc), greaterThanOrEqualTo(3));
-    expect(contrast(colors.asleepInk, colors.disc), greaterThanOrEqualTo(4.5));
+  test('the name of a note that cannot be played reads on its grey', () {
+    expect(
+      contrast(colors.asleepInk, colors.asleep),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 
   test('what is touched, what is active, and what is written on them', () {

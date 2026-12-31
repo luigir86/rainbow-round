@@ -1,6 +1,6 @@
 # Rainbow Round
 
-A circle of seven coloured notes, from C to B (or, in the settings, a xylophone of the same seven notes), to listen to and repeat. Made first of all for an autistic child, and useful to any child. A sister app of [Low End](https://github.com/luigir86/Low-End): the same Flutter, the same dial, the same piano, in colours of its own, offline, with no account, no ads and no tracking.
+A circle of seven coloured notes, from C to B (or, in the settings, a xylophone of the same seven notes), to listen to and repeat. Made first of all for an autistic child, and useful to any child. A sister app of [Low End](https://github.com/luigir86/Low-End): the same Flutter, the same structure, the same piano, with shapes and colours of its own (Material 3 Expressive), offline, with no account, no ads and no tracking.
 
 **Status: prototype.**
 
@@ -12,10 +12,10 @@ A circle of seven coloured notes, from C to B (or, in the settings, a xylophone 
 
 ## What it does now
 
-- **One screen, one instrument.** A circle of seven slices, C to B, going up clockwise from the top. The colours are pastels round the rainbow (coral, butter, mint, ice, periwinkle, lilac, orchid) on a neutral anthracite, the lighter and the deeper taking turns, so that two neighbours are told apart by colour-blind eyes as well; the note names are on them (Do Re Mi or C D E, or colours only). The circle is Low End's dial, with seven slices. Under it, the row of dots of the sequence, each in its place from the start, the one to play now in a pale ring; nothing else, apart from the gear.
+- **One screen, one instrument.** A circle of seven slices, C to B, going up clockwise from the top. The colours are pastels round the rainbow (coral, butter, mint, sky, periwinkle, lilac, pink) on a neutral anthracite, the lighter and the deeper taking turns, so that two neighbours are told apart by colour-blind eyes as well; the note names are on them (Do Re Mi or C D E, or colours only). The slices are very round, with a middle of seven petals. Under it, the row of dots of the sequence, each in its place from the start, the one to play now in a pale ring; nothing else, apart from the gear.
 - **Listen and repeat**, the game:
   - **The middle does one thing: it plays the sequence.** When it can be touched it is lit with an ear; at every other moment it is dark and empty, and touching it does nothing.
-  - **The circle has its colours only when the child can play.** While it plays the sequence (and before the start, and after a mistake) every slice is a bare edge, as what is off in Low End, and only the note that sounds is filled with its colour, with its dot appearing underneath. Touches make no sound and are not kept. When the sequence ends the colours come back: that is the child's turn, with no sound and no other sign.
+  - **The circle has its colours only when the child can play.** While it plays the sequence (and before the start, and after a mistake) every slice is grey, and only the note that sounds is filled with its colour, with its dot appearing underneath. Touches make no sound and are not kept. When the sequence ends the colours come back: that is the child's turn, with no sound and no other sign.
   - It starts with **two notes**. Each sequence repeated right empties the circle again at once and comes back with one more note, with no reward in between.
   - **A mistake** makes no sound: the wrong note appears crossed in red in its place among the dots and the circle empties. After a second the middle lights up with the ear; touching it plays **the same sequence** again.
   - At **eight notes** (the most; 4 or 6 can be set in the settings) the game ends with the one celebration: every slice in its colour and a star in the middle, in silence. Then the middle waits for a new game.
@@ -52,4 +52,4 @@ How it looks is in [docs/style.md](docs/style.md); what comes next, and what is 
 
 ## Licence
 
-MIT. Fonts: Edwin (SIL OFL). Piano: Salamander Grand Piano V3 by Alexander Holm, public domain.
+MIT. Font: Google Sans Flex (SIL OFL). Piano: Salamander Grand Piano V3 by Alexander Holm, public domain.
