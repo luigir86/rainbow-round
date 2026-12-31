@@ -1,39 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
 import 'style.dart';
 
-/// Rainbow Round's look, in one place: Low End's Ebony & Bronze, and the
-/// seven colours of the notes.
+/// The colours that are the same in every theme ([RoundPalettes]).
 ///
-/// Always dark and flat. One rule, the same as in Low End: **bronze is what
-/// can be touched, ivory is what is active**. Here a third is added: a
-/// colour of the rainbow is always a note, and nothing else has one.
-abstract final class Palette {
-  /// What can be touched.
-  static const bronze = Color(0xFFD4A373);
+/// Always dark and flat. The structure is Low End's, with its rule that
+/// each colour means one thing: one for **what can be touched**, one for
+/// **what is active**, and a colour of the rainbow is always a note.
+abstract final class NoteColors {
+  /// The names on the light notes and on the dark ones.
+  static const inkOnLight = Color(0xFF1B1D2A);
+  static const inkOnDark = Color(0xFFFAF7F0);
 
-  /// The ground of every screen, and the disc of the circle.
-  static const ebony = Color(0xFF18140F);
-
-  /// What is active: the note to play now, the star at the end, the choice
-  /// taken in the settings.
-  static const ivory = Color(0xFFEDDEC6);
-
-  /// The greys are mixed from [ebony] towards this, so borders and dark
-  /// fills read as wood and sand.
-  static const sand = Color(0xFFE3C9A6);
-
-  // Text.
-  static const inkOnLight = Color(0xFF1E1C1A);
-  static const inkOnDark = Color(0xFFF2E9DA);
-
-  /// The name on a dark note: a little lighter than the text, for 4.5 : 1 on
-  /// the green.
-  static const inkOnNote = Color(0xFFFAF5EA);
-
-  /// The cross over a wrong note. Redder than Low End's terracotta: beside
-  /// the colours of the notes, terracotta read as one more note.
+  /// The cross over a wrong note.
   static const error = Color(0xFFFF5F56);
 
   /// The notes from C to B, round the rainbow with no orange (too close
@@ -45,13 +26,13 @@ abstract final class Palette {
   /// dark, which the blue in the magenta keeps apart for colour-blind
   /// eyes as well.
   static const rainbow = [
-    Color(0xFFC62828), // C, dark red
+    Color(0xFFCB3431), // C, dark red
     Color(0xFFFFD54F), // D, light yellow
     Color(0xFF237A35), // E, dark green
     Color(0xFF6FD3E0), // F, light turquoise
-    Color(0xFF2563C8), // G, dark blue
+    Color(0xFF2A68CC), // G, dark blue
     Color(0xFFC3B1FF), // A, light lavender
-    Color(0xFFAB3582), // B, dark magenta
+    Color(0xFFB53C8B), // B, dark magenta
   ];
 }
 
@@ -101,8 +82,7 @@ class RoundColors extends ThemeExtension<RoundColors> {
 
   /// The ink that reads best on [background]: the name of a note on its
   /// colour, light on the dark notes and dark on the light ones.
-  static Color inkOn(Color background) =>
-      _readableOn(background, light: Palette.inkOnNote);
+  static Color inkOn(Color background) => _readableOn(background);
 
   @override
   RoundColors copyWith({
@@ -160,28 +140,32 @@ abstract final class RoundTheme {
     systemNavigationBarContrastEnforced: false,
   );
 
-  /// The sand mixed into the ebony: every neutral of the app.
-  static Color shade(double amount) =>
-      Color.lerp(Palette.ebony, Palette.sand, amount)!;
+  static final _themes = {
+    for (final p in RoundPalettes.values) p: _forPalette(p.colors),
+  };
 
-  /// The one theme. The amounts are Low End's (`LowEndTheme.forPalette`):
-  /// when that changes, this follows.
-  static final dark = () {
-    const ground = Palette.ebony;
-    const ink = Palette.inkOnDark;
-    final onActive = _readableOn(Palette.ivory);
+  /// The theme of [palette], as chosen in the settings.
+  static ThemeData of(RoundPalettes palette) => _themes[palette]!;
+
+  /// The whole theme from the colours of [p]. The amounts of tint in every
+  /// shade are Low End's (`LowEndTheme.forPalette`).
+  static ThemeData _forPalette(RoundPalette p) {
+    Color shade(double amount) => Color.lerp(p.ground, p.tint, amount)!;
+    final ground = p.ground;
+    final ink = p.ink;
+    final onActive = _readableOn(p.active);
     return _build(
       ColorScheme(
         brightness: Brightness.dark,
         primary: ink,
         onPrimary: ground,
-        primaryContainer: Palette.ivory,
+        primaryContainer: p.active,
         onPrimaryContainer: onActive,
-        secondary: Palette.ivory,
+        secondary: p.active,
         onSecondary: onActive,
-        secondaryContainer: Palette.ivory,
+        secondaryContainer: p.active,
         onSecondaryContainer: onActive,
-        error: Palette.error,
+        error: NoteColors.error,
         onError: ground,
         surface: ground,
         onSurface: ink,
@@ -196,17 +180,17 @@ abstract final class RoundTheme {
       ),
       RoundColors(
         disc: ground,
-        pressFill: Palette.bronze,
-        onPressFill: _readableOn(Palette.bronze),
-        activeFill: Palette.ivory,
+        pressFill: p.touch,
+        onPressFill: _readableOn(p.touch),
+        activeFill: p.active,
         onActiveFill: onActive,
         edge: shade(0.585),
         edgeOff: shade(0.18),
         asleepInk: shade(0.76),
-        notes: Palette.rainbow,
+        notes: NoteColors.rainbow,
       ),
     );
-  }();
+  }
 
   static ThemeData _build(ColorScheme scheme, RoundColors colors) {
     return ThemeData(
@@ -267,14 +251,15 @@ abstract final class RoundTheme {
 }
 
 /// The dark or the light ink, whichever reads better on [background].
-Color _readableOn(Color background, {Color light = Palette.inkOnDark}) {
+Color _readableOn(Color background) {
   double ratio(Color a, Color b) {
     final l1 = a.computeLuminance(), l2 = b.computeLuminance();
     final hi = l1 > l2 ? l1 : l2, lo = l1 > l2 ? l2 : l1;
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  return ratio(background, Palette.inkOnLight) >= ratio(background, light)
-      ? Palette.inkOnLight
-      : light;
+  return ratio(background, NoteColors.inkOnLight) >=
+          ratio(background, NoteColors.inkOnDark)
+      ? NoteColors.inkOnLight
+      : NoteColors.inkOnDark;
 }

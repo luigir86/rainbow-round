@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rainbow_round/app/palette.dart';
 import 'package:rainbow_round/app/rainbow_app.dart';
 import 'package:rainbow_round/app/settings.dart';
 import 'package:rainbow_round/app/settings_page.dart';
@@ -13,6 +14,7 @@ import 'package:rainbow_round/l10n/app_localizations.dart';
 import 'package:rainbow_round/widgets/rainbow_circle.dart';
 import 'package:rainbow_round/widgets/sequence_dots.dart';
 import 'package:rainbow_round/widgets/xylophone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   Future<SilentNotePlayer> pumpApp(
@@ -78,7 +80,7 @@ void main() {
     expect(NoteLabels.solfege.shownName(4), 'SOL');
     await tester.pumpWidget(
       MaterialApp(
-        theme: RoundTheme.dark,
+        theme: RoundTheme.of(RoundPalettes.standard),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('it'),
@@ -210,6 +212,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('GIOCO LIBERO'), findsOneWidget);
     expect(find.text('PRIMA SEQUENZA'), findsNothing);
+  });
+
+  testWidgets('a theme chosen changes the colours, not the notes', (
+    tester,
+  ) async {
+    final settings = AppSettings();
+    await pumpApp(tester, settings: settings);
+    ThemeData theme() => Theme.of(tester.element(find.byType(RainbowCircle)));
+    final notes = theme().extension<RoundColors>()!.notes;
+    for (final palette in RoundPalettes.values) {
+      settings.palette = palette;
+      await tester.pumpAndSettle();
+      expect(theme().colorScheme.surface, palette.colors.ground);
+      expect(theme().extension<RoundColors>()!.notes, notes);
+    }
+  });
+
+  test('the theme is remembered, and an unknown one ignored', () async {
+    SharedPreferences.setMockInitialValues({'palette': 'gone'});
+    final settings = await AppSettings.load();
+    expect(settings.palette, RoundPalettes.standard);
+    settings.palette = RoundPalettes.lagoon;
+    expect((await AppSettings.load()).palette, RoundPalettes.lagoon);
   });
 
   testWidgets('fits a small phone, in both orientations, with large text', (

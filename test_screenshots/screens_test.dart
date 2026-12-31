@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rainbow_round/app/palette.dart';
 import 'package:rainbow_round/app/rainbow_app.dart';
 import 'package:rainbow_round/app/settings.dart';
 import 'package:rainbow_round/audio/note_player.dart';
@@ -75,6 +76,39 @@ void main() {
           CircleGeometry.angleOf(note, 7),
           box.width / 2 * CircleGeometry.label,
         );
+  }
+
+  // The three states that show a theme: waiting, playable, settings.
+  for (final palette in RoundPalettes.values) {
+    final settings = AppSettings()..palette = palette;
+    testWidgets(
+      '${palette.name}, ready',
+      (tester) => shoot(
+        tester,
+        'theme_${palette.name}_1',
+        (_) async {},
+        settings: settings,
+      ),
+    );
+    testWidgets(
+      '${palette.name}, your turn',
+      (tester) => shoot(tester, 'theme_${palette.name}_2', (player) async {
+        await tester.tapAt(tester.getCenter(find.byType(RainbowCircle)));
+        await tester.pump(const Duration(seconds: 3));
+      }, settings: settings),
+    );
+    testWidgets(
+      '${palette.name}, settings',
+      (tester) => shoot(tester, 'theme_${palette.name}_3', (_) async {
+        final g = await tester.startGesture(
+          tester.getCenter(find.byIcon(Icons.settings_outlined)),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 3));
+        await g.up();
+        await tester.pumpAndSettle();
+      }, settings: settings),
+    );
   }
 
   testWidgets('ready', (tester) => shoot(tester, '1_ready', (_) async {}));

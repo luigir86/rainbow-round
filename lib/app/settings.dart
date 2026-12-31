@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/notes.dart';
+import 'palette.dart';
 
 /// What the circle does.
 enum GameMode {
@@ -41,6 +42,9 @@ class AppSettings extends ChangeNotifier {
     _instrument =
         Instrument.values.asNameMap()[_read<String>(prefs, _instrumentKey)] ??
         Instrument.circle;
+    _palette =
+        RoundPalettes.values.asNameMap()[_read<String>(prefs, _paletteKey)] ??
+        RoundPalettes.standard;
     _labels = NoteLabels.values.asNameMap()[_read<String>(prefs, _labelsKey)];
     final active = _read<int>(prefs, _activeKey);
     _activeCount = activeChoices.contains(active) ? active! : Notes.count;
@@ -57,6 +61,7 @@ class AppSettings extends ChangeNotifier {
 
   static const _modeKey = 'mode';
   static const _instrumentKey = 'instrument';
+  static const _paletteKey = 'palette';
   static const _labelsKey = 'labels';
   static const _activeKey = 'activeSlices';
   static const _startKey = 'startLength';
@@ -73,6 +78,7 @@ class AppSettings extends ChangeNotifier {
 
   GameMode _mode = GameMode.sequence;
   Instrument _instrument = Instrument.circle;
+  RoundPalettes _palette = RoundPalettes.standard;
   NoteLabels? _labels;
   int _activeCount = Notes.count;
   int _startLength = 2;
@@ -91,6 +97,15 @@ class AppSettings extends ChangeNotifier {
     if (value == _instrument) return;
     _instrument = value;
     _prefs?.setString(_instrumentKey, value.name);
+    notifyListeners();
+  }
+
+  /// The colours of the app; the notes keep theirs.
+  RoundPalettes get palette => _palette;
+  set palette(RoundPalettes value) {
+    if (value == _palette) return;
+    _palette = value;
+    _prefs?.setString(_paletteKey, value.name);
     notifyListeners();
   }
 

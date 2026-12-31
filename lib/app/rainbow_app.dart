@@ -45,11 +45,15 @@ class _RainbowAppState extends State<RainbowApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.settings,
+    builder: (context, _) => _app(RoundTheme.of(widget.settings.palette)),
+  );
+
+  Widget _app(ThemeData theme) => MaterialApp(
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
     debugShowCheckedModeBanner: false,
-    theme: RoundTheme.dark,
-    darkTheme: RoundTheme.dark,
+    theme: theme,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Listener(

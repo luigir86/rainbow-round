@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rainbow_round/app/palette.dart';
 import 'package:rainbow_round/app/theme.dart';
 
 double contrast(Color a, Color b) {
@@ -9,7 +10,13 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  final colors = RoundTheme.dark.extension<RoundColors>()!;
+  for (final palette in RoundPalettes.values) {
+    group(palette.name, () => _check(RoundTheme.of(palette)));
+  }
+}
+
+void _check(ThemeData theme) {
+  final colors = theme.extension<RoundColors>()!;
 
   test('the note names read on every slice (4.5 : 1)', () {
     for (var i = 0; i < 7; i++) {
@@ -30,7 +37,7 @@ void main() {
   test('every slice stands out from the ground (3 : 1)', () {
     for (var i = 0; i < 7; i++) {
       expect(
-        contrast(colors.notes[i], Palette.ebony),
+        contrast(colors.notes[i], colors.disc),
         greaterThanOrEqualTo(3),
         reason: 'slice $i',
       );
@@ -50,7 +57,7 @@ void main() {
     expect(contrast(colors.asleepInk, colors.disc), greaterThanOrEqualTo(4.5));
   });
 
-  test('bronze and ivory, and what is written on them', () {
+  test('what is touched, what is active, and what is written on them', () {
     for (final (fill, ink) in [
       (colors.pressFill, colors.onPressFill),
       (colors.activeFill, colors.onActiveFill),
@@ -58,5 +65,13 @@ void main() {
       expect(contrast(fill, colors.disc), greaterThanOrEqualTo(3));
       expect(contrast(fill, ink), greaterThanOrEqualTo(4.5));
     }
+  });
+
+  test('the hints read on the blocks of the settings (4.5 : 1)', () {
+    final scheme = theme.colorScheme;
+    expect(
+      contrast(scheme.onSurfaceVariant, scheme.surfaceContainerHighest),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 }

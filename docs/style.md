@@ -1,6 +1,6 @@
 # Style sheet
 
-What Rainbow Round looks like. It is Low End's style sheet (`docs/style.md` there) with one control instead of many: sizes in `lib/app/style.dart`, colours in `lib/app/theme.dart`, the geometry of the circle in `lib/widgets/dial.dart`. `test/style_test.dart` fails if a colour or a font size is written anywhere else; `test/theme_test.dart` and `test/accessibility_test.dart` check contrast, touch targets and labels.
+What Rainbow Round looks like. It is Low End's style sheet (`docs/style.md` there) with one control instead of many: sizes in `lib/app/style.dart`, colours in `lib/app/theme.dart` and `lib/app/palette.dart`, the geometry of the circle in `lib/widgets/dial.dart`. `test/style_test.dart` fails if a colour or a font size is written anywhere else; `test/theme_test.dart` and `test/accessibility_test.dart` check contrast, touch targets and labels.
 
 ## Colour
 
@@ -8,13 +8,26 @@ Always dark, flat fills, no gradients. Each colour means one thing:
 
 | Meaning | Role |
 | --- | --- |
-| What can be touched: the middle with the ear | `RoundColors.pressFill`, bronze `#D4A373` |
-| What is active: the ring round the note to play now, the edge of the note under a finger, the star, the choice taken in a menu | `RoundColors.activeFill`, ivory `#EDDEC6` |
+| What can be touched: the middle with the ear | `RoundColors.pressFill`, the palette's `touch` |
+| What is active: the ring round the note to play now, the edge of the note under a finger, the star, the choice taken in a menu | `RoundColors.activeFill`, the palette's `active` |
 | A note, and nothing else | `RoundColors.notes` |
 | What cannot be played now | only its edge (`edge`, 3 : 1) and its name (`asleepInk`, 4.5 : 1) |
 | What is switched off in the settings | a faint edge (`edgeOff`), no name |
 | A wrong note | a red cross (`ColorScheme.error`) over its colour |
-| The ground and the disc | ebony `#18140F`; the greys are the ebony mixed towards sand, in Low End's amounts |
+| The ground and the disc | the palette's `ground`; blocks, borders and muted text are the ground mixed towards its `tint`, in Low End's amounts |
+
+### Themes
+
+A theme is five colours (`RoundPalette`, `lib/app/palette.dart`): ground, touch, active, tint and ink. The grown-up chooses one in the settings. All are dark, neutral or on the tones of blue, with nothing saturated but the notes, so that they do not tire the eyes. The notes are the same in every theme; `theme_test.dart` checks each of them on each ground.
+
+| Theme | Ground | Touch | Active |
+| --- | --- | --- | --- |
+| Anthracite (the first) | `#1F2022` | light grey `#BDC2C9` | `#ECEDEF` |
+| Ultramarine | `#10163A` | moon `#E5D7AE` | `#D3DCF8` |
+| Aurora | `#0B1A36` | soft green `#8FD3B2` | `#D5E7E6` |
+| Lagoon | `#061F29` | shell `#EBC3A9` | `#D3E8E5` |
+
+Android's launch screen and the page of the web version have the ground of the first.
 
 ## The circle
 

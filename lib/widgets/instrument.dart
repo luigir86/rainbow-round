@@ -114,7 +114,8 @@ abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
     return (icon: icon, label: label, startable: widget.game.middleStarts);
   }
 
-  /// The colour of the middle: bronze when it can be touched, ivory for the
+  /// The colour of the middle: that of touch when it can be touched, that
+  /// of what is active for the
   /// star at the end, the disc itself otherwise.
   Color middleColor(BuildContext context) {
     final colors = RoundColors.of(context);
@@ -123,7 +124,7 @@ abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
     return colors.disc;
   }
 
-  /// The icon of the state, dark on the bronze or the ivory of the middle.
+  /// The icon of the state, dark on the colour of the middle.
   Widget stateIcon(BuildContext context, double size) {
     final look = this.look(context);
     final colors = RoundColors.of(context);
@@ -176,7 +177,7 @@ abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
     );
   }
 
-  /// The ivory edge of the note under a finger.
+  /// The edge of the note under a finger.
   static const touchedEdge = 4.0;
 }
 

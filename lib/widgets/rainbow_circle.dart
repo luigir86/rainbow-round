@@ -15,7 +15,7 @@ abstract final class CircleGeometry {
   /// The hub in the middle, which shows the state and starts a game.
   static const hub = DialGeometry.hubFraction;
 
-  /// The bronze of the hub stops a little before the slices.
+  /// The fill of the hub stops a little before the slices.
   static const hubFill = 0.46;
 
   /// The corners of the slices, in dp: those of the metronome's beats.

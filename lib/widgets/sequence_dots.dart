@@ -22,7 +22,7 @@ class SequenceDots extends StatelessWidget {
   final NoteLabels spokenLabels;
 
   /// The size of a dot, and of the place each one has, with room for the
-  /// ivory ring of the note to play now.
+  /// ring round the note to play now.
   static const dot = 38.0;
   static const place = 50.0;
 
@@ -77,7 +77,7 @@ class SequenceDots extends StatelessWidget {
                             name: labels.shownName(sequence[i]),
                             // While the child repeats, the dots not yet
                             // played are rings, and fill as they are played;
-                            // the one to play now is in an ivory ring.
+                            // the one to play now is in a ring.
                             filled: !repeating || i < game.done,
                             now: phase == Phase.yourTurn && i == game.done
                                 ? colors.activeFill
@@ -118,7 +118,7 @@ class _Dot extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelMedium!.copyWith(
       fontWeight: FontWeight.w700,
-      color: filled ? RoundColors.inkOn(color) : Palette.inkOnDark,
+      color: filled ? RoundColors.inkOn(color) : NoteColors.inkOnDark,
     );
     // No motion: a dot changes at once.
     return Container(

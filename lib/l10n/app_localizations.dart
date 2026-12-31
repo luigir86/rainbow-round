@@ -197,6 +197,42 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 note} other{{count} notes}}'**
   String noteCount(int count);
 
+  /// No description provided for @look.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get look;
+
+  /// No description provided for @palette.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get palette;
+
+  /// No description provided for @paletteAnthracite.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthracite'**
+  String get paletteAnthracite;
+
+  /// No description provided for @paletteUltramarine.
+  ///
+  /// In en, this message translates to:
+  /// **'Ultramarine'**
+  String get paletteUltramarine;
+
+  /// No description provided for @paletteAurora.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora'**
+  String get paletteAurora;
+
+  /// No description provided for @paletteLagoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Lagoon'**
+  String get paletteLagoon;
+
   /// No description provided for @about.
   ///
   /// In en, this message translates to:

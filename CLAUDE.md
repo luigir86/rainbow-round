@@ -1,6 +1,6 @@
 # Rainbow Round (Flutter, Android)
 
-A circle of seven notes (C to B), or a xylophone of the same seven bars chosen in the settings, for an autistic child: listen-and-repeat (the focus) and free play. Sister app of Low End (github.com/luigir86/Low-End): same theme, font, piano samples and conventions. Spec: the "Rainbow Round" design doc in the Claude project. What to work on, and what is taken from Low End and what is not: `docs/roadmap.md`. How it looks: `docs/style.md`.
+A circle of seven notes (C to B), or a xylophone of the same seven bars chosen in the settings, for an autistic child: listen-and-repeat (the focus) and free play. Sister app of Low End (github.com/luigir86/Low-End): same structure, font, piano samples and conventions. Spec: the "Rainbow Round" design doc in the Claude project. What to work on, and what is taken from Low End and what is not: `docs/roadmap.md`. How it looks: `docs/style.md`.
 
 ## Commands
 
@@ -17,8 +17,9 @@ flutter test test_screenshots --update-goldens   # look at the screens without a
 
 - Luigi's three principles: the less the app moves or makes sound, the better; every action deliberate and every answer simple; never two ways to do the same thing.
 - One screen: the instrument (circle or xylophone), the dots, the gear. Only the slices/bars are played; the dots never react to touch.
-- The middle does one thing: it plays the sequence (to start, and after a mistake). Bronze with an ear when it can be touched, dark and empty otherwise (ivory with the star at the end).
-- Bronze is what can be touched, ivory what is active, a colour of the rainbow always and only a note.
+- The middle does one thing: it plays the sequence (to start, and after a mistake). In the colour of touch with an ear when it can be touched, dark and empty otherwise (the star at the end).
+- Each colour means one thing: one is what can be touched (`pressFill`), one what is active (`activeFill`), a colour of the rainbow is always and only a note.
+- The themes are dark and quiet, neutral or on the tones of blue (`lib/app/palette.dart`), chosen in the settings; not Low End's bronze and ebony (Luigi: wrong for a child). The notes have the same colours in all of them.
 - The circle has its colours only when the child can play; otherwise its slices are bare edges and only the note that sounds shows its colour. Touches then make no sound and are not queued.
 - The child's turn is the colours coming back, never a sound: any sound there is taken for a note.
 - A mistake is silent: the wrong note crossed in red in the dots, bare circle, ~1 s lock, then the middle replays the same sequence. A round repeated right gets no reward; the only celebration (every slice lit + star, silent) is at the end of the game, eight notes at most (more is too many). Nothing moves by itself, and nothing changes size or place. Notes sound only for the sequence and under the child's fingers. No timers, no score.

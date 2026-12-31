@@ -1,13 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rainbow_round/app/palette.dart';
 import 'package:rainbow_round/app/style.dart';
 import 'package:rainbow_round/app/theme.dart';
 
 void main() {
   test('no text in the theme is smaller than the style sheet allows', () {
     {
-      final t = RoundTheme.dark.textTheme;
+      final t = RoundTheme.of(RoundPalettes.standard).textTheme;
       for (final style in [
         t.displayMedium,
         t.headlineSmall,
@@ -40,11 +41,12 @@ void main() {
     }
   });
 
-  test('colours are only written in theme.dart', () {
+  test('colours are only written in theme.dart and palette.dart', () {
     final offenders = <String>[];
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || !file.path.endsWith('.dart')) continue;
-      if (file.path.endsWith('theme.dart')) continue;
+      if (file.path.endsWith('app/theme.dart')) continue;
+      if (file.path.endsWith('app/palette.dart')) continue;
       if (file.readAsStringSync().contains('Color(0x')) {
         offenders.add(file.path);
       }
