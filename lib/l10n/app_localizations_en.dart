@@ -22,13 +22,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game => 'Game';
 
   @override
+  String get gameMode => 'Mode';
+
+  @override
   String get gameSequence => 'Listen and repeat';
 
   @override
   String get gameFree => 'Free play';
 
   @override
-  String get labels => 'On the slices';
+  String get labels => 'Note names';
 
   @override
   String get labelsNone => 'Colours';
@@ -44,7 +47,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activeSlicesHint =>
-      'From the C up; the others stay dark and silent.';
+      'From the C up; the others stay off and silent.';
 
   @override
   String get startLength => 'First sequence';
@@ -53,8 +56,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get longest => 'Longest sequence';
 
   @override
-  String get notesHint =>
-      'Notes. When the longest sequence is repeated, the game is celebrated and ends.';
+  String get longestHint =>
+      'Once it is repeated, the game is celebrated and ends.';
+
+  @override
+  String noteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get about => 'About Rainbow Round';
@@ -94,6 +108,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get instrument => 'Instrument';
+
+  @override
+  String get instrumentShape => 'Shape';
 
   @override
   String get instrumentCircle => 'Circle';

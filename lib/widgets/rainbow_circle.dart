@@ -1,31 +1,94 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../app/style.dart';
 import '../app/theme.dart';
 import '../game/game_controller.dart';
 import '../game/notes.dart';
 import 'instrument.dart';
 
-/// The proportions of the circle, as fractions of its radius.
+/// Where the parts of the circle are, as fractions of its radius unless
+/// said otherwise, and the shape of its slices.
 abstract final class CircleGeometry {
-  /// The hub in the middle, which shows the state and starts a game.
-  static const hub = 0.34;
+  /// The ring of the slices.
+  static const inner = 0.54;
+  static const outer = 0.98;
 
-  /// Where the slices begin and end.
-  static const sliceInner = 0.38;
-  static const sliceOuter = 0.93;
+  /// The hub in the middle, which shows the state and starts a game: where
+  /// it is touched, and its fill, clear of the slices.
+  static const hub = 0.52;
+  static const hubFill = 0.45;
 
-  /// A lit slice grows out to the edge.
-  static const sliceLit = 1.0;
+  /// The icon of the hub.
+  static const icon = 0.42;
 
-  /// The gap between two slices, in radians at each side.
-  static const gap = 0.025;
+  /// The corners of a slice, away from the middle and towards it, and the
+  /// gap between two slices: the same width all along, in dp. On a small
+  /// circle the corners shrink with it.
+  static const corner = 26.0;
+  static const innerCorner = 14.0;
+  static const gap = 8.0;
 
-  /// Where the name of a note is written.
-  static const label = 0.67;
+  /// The shape of the hub: Material's cookie with seven sides, one for each
+  /// note.
+  static final hubShape = MaterialShapeBorder(
+    shape: MaterialShapes.cookie7Sided,
+  );
+
+  /// The outline of slice [note] of [count] in a circle of [size]: a piece
+  /// of the ring whose four corners are arcs of a circle that touch both
+  /// of its sides.
+  static Path slice(int note, Size size, int count) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final rIn = radius * inner, rOut = radius * outer;
+    final scale = math.min(1.0, radius / 170);
+    final cOut = corner * scale, cIn = innerCorner * scale;
+    final half = math.pi / count;
+    final middle = angleOf(note, count);
+    final a0 = middle - half, a1 = middle + half;
+    // How far from the slice's side, seen from the centre, its corners turn.
+    final dOut = math.asin((gap / 2 + cOut) / (rOut - cOut));
+    final dIn = math.asin((gap / 2 + cIn) / (rIn + cIn));
+    Rect ring(double r) => Rect.fromCircle(center: center, radius: r);
+    Rect turn(double r, double angle, double corner) => Rect.fromCircle(
+      center: center + Offset.fromDirection(angle, r),
+      radius: corner,
+    );
+    const quarter = math.pi / 2;
+    return Path()
+      ..arcTo(ring(rOut), a0 + dOut, 2 * (half - dOut), true)
+      ..arcTo(
+        turn(rOut - cOut, a1 - dOut, cOut),
+        a1 - dOut,
+        quarter + dOut,
+        false,
+      )
+      ..arcTo(
+        turn(rIn + cIn, a1 - dIn, cIn),
+        a1 + quarter,
+        quarter - dIn,
+        false,
+      )
+      ..arcTo(ring(rIn), a1 - dIn, -2 * (half - dIn), false)
+      ..arcTo(
+        turn(rIn + cIn, a0 + dIn, cIn),
+        a0 + dIn + math.pi,
+        quarter - dIn,
+        false,
+      )
+      ..arcTo(
+        turn(rOut - cOut, a0 + dOut, cOut),
+        a0 - quarter,
+        quarter + dOut,
+        false,
+      )
+      ..close();
+  }
+
+  /// Where the name of a note is written: the middle of the ring.
+  static const label = 0.76;
 
   /// The angle, in radians from three o'clock, of the middle of slice
   /// [note] of [count]: the low C at the top, then clockwise.
@@ -39,7 +102,7 @@ abstract final class CircleGeometry {
     final v = point - size.center(Offset.zero);
     final d = v.distance / radius;
     if (d <= hub) return -1;
-    if (d < sliceInner - 0.02 || d > sliceLit) return null;
+    if (d > 1) return null;
     // From the top, clockwise, half a slice back so the low C's slice
     // is centred on the top.
     final step = 2 * math.pi / count;
@@ -87,9 +150,9 @@ class _RainbowCircleState extends InstrumentViewState<RainbowCircle> {
                 RepaintBoundary(
                   child: CustomPaint(
                     painter: _CirclePainter(
-                      fills: [
+                      looks: [
                         for (var i = 0; i < game.noteCount; i++)
-                          noteColor(i, colors),
+                          noteLook(i, colors),
                       ],
                       middle: middleColor(context),
                       text: Theme.of(context).textTheme.headlineSmall!
@@ -103,9 +166,7 @@ class _RainbowCircleState extends InstrumentViewState<RainbowCircle> {
                     ),
                   ),
                 ),
-                Center(
-                  child: stateIcon(context, radius * CircleGeometry.hub * 1.1),
-                ),
+                Center(child: stateIcon(context, radius * CircleGeometry.icon)),
               ],
             ),
           );
@@ -117,7 +178,7 @@ class _RainbowCircleState extends InstrumentViewState<RainbowCircle> {
 
 class _CirclePainter extends CustomPainter {
   _CirclePainter({
-    required this.fills,
+    required this.looks,
     required this.middle,
     required this.text,
     required this.textScaler,
@@ -128,8 +189,8 @@ class _CirclePainter extends CustomPainter {
     required this.spokenLabels,
   });
 
-  /// The colour of each slice now.
-  final List<Color> fills;
+  /// How each slice is drawn now.
+  final List<NoteLook> looks;
 
   /// The colour of the hub now.
   final Color middle;
@@ -145,67 +206,35 @@ class _CirclePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2;
-    final paint = Paint()..isAntiAlias = true;
-    final half = math.pi / count - CircleGeometry.gap;
-
-    for (var i = 0; i < count; i++) {
-      final active = game.isActive(i);
-      final on = active && game.lit.contains(i);
-      final outer = on ? CircleGeometry.sliceLit : CircleGeometry.sliceOuter;
-      final mid = CircleGeometry.angleOf(i, count);
-      final path = Path()
-        ..arcTo(
-          Rect.fromCircle(center: center, radius: radius * outer),
-          mid - half,
-          half * 2,
-          true,
-        )
-        ..arcTo(
-          Rect.fromCircle(
-            center: center,
-            radius: radius * CircleGeometry.sliceInner,
-          ),
-          mid + half,
-          -half * 2,
-          false,
-        )
-        ..close();
-      paint.color = fills[i];
-      canvas.drawPath(path, paint);
-
-      final name = labels.shownName(i);
-      if (active && name != null) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: name,
-            style: text.copyWith(color: RoundColors.inkOn(fills[i])),
-          ),
-          textDirection: TextDirection.ltr,
-          textScaler: textScaler,
-        )..layout();
-        // A name that would not fit the slice shrinks, never past the
-        // smallest size of the app.
-        final room = radius * 0.34;
-        if (painter.width > room) {
-          final scale = math.max(room / painter.width, RoundType.small / 24);
-          painter.textScaler = TextScaler.linear(textScaler.scale(1) * scale);
-          painter.layout();
-        }
-        final at =
-            center +
-            Offset(math.cos(mid), math.sin(mid)) *
-                radius *
-                CircleGeometry.label;
-        painter.paint(
-          canvas,
-          at - Offset(painter.width / 2, painter.height / 2),
-        );
-      }
+    for (final (i, look) in looks.indexed) {
+      canvas.drawPath(
+        CircleGeometry.slice(i, size, count),
+        Paint()..color = look.fill,
+      );
     }
-
-    canvas.drawCircle(
-      center,
-      radius * CircleGeometry.hub,
+    paintNoteNames(
+      canvas,
+      names: [for (var i = 0; i < count; i++) labels.shownName(i)],
+      at: (i) =>
+          center +
+          Offset.fromDirection(
+            CircleGeometry.angleOf(i, count),
+            radius * CircleGeometry.label,
+          ),
+      room: radius * 0.4,
+      style: text,
+      inks: [for (final look in looks) look.ink],
+      scaler: textScaler,
+    );
+    canvas.drawPath(
+      CircleGeometry.hubShape.getOuterPath(
+        // Up a little: a shape with seven sides has its middle under that
+        // of the box round it.
+        Rect.fromCircle(
+          center: center.translate(0, -radius * CircleGeometry.hubFill * 0.05),
+          radius: radius * CircleGeometry.hubFill,
+        ),
+      ),
       Paint()..color = middle,
     );
   }

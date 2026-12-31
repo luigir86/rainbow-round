@@ -1,5 +1,5 @@
 name: rainbow_round
-description: "Rainbow Round: a circle of eight coloured notes to play, listen and repeat."
+description: "Rainbow Round: a circle of seven coloured notes to listen to and repeat."
 publish_to: 'none'
 
 # The number after the + is the Android versionCode: it must grow with every
@@ -7,7 +7,7 @@ publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.14.2
 
 dependencies:
   flutter:
@@ -17,6 +17,7 @@ dependencies:
   intl: any
   flutter_soloud: ^5.2.1
   shared_preferences: ^2.5.6
+  material_ui: ^1.14.0
 
 # The Xiph libraries (Ogg, Vorbis, Opus, libFLAC) are left out of the audio
 # engine, as in Low End: the piano notes are short WAV files, which need no
@@ -38,13 +39,16 @@ flutter:
 
   assets:
     - assets/piano/
-    - assets/fonts/OFL-Edwin.txt
+    - assets/fonts/OFL-GoogleSansFlex.txt
 
-  # Edwin, the font of Low End.
+  # Google Sans Flex, the font of Material 3 Expressive, with ROND at 100:
+  # three weights cut from the variable font, Latin letters only.
   fonts:
-    - family: Edwin
+    - family: GoogleSansFlexRounded
       fonts:
-        - asset: assets/fonts/Edwin-Roman.otf
+        - asset: assets/fonts/GoogleSansFlexRounded-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Edwin-Bold.otf
+        - asset: assets/fonts/GoogleSansFlexRounded-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GoogleSansFlexRounded-Bold.ttf
           weight: 700

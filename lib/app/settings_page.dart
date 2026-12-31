@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../game/notes.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/menu_tile.dart';
+import '../widgets/section_group.dart';
 import 'settings.dart';
 
-/// The grown-up's page, behind the gear held down. Every text in
-/// capitals, as everywhere in the app.
+/// The grown-up's page, behind the gear held down, laid out as Low End's:
+/// groups of lines, each with its menu. Every text in capitals, as
+/// everywhere in the app.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.settings});
 
@@ -16,139 +19,132 @@ class SettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings.toUpperCase())),
+      appBar: AppBar(title: _Caps(l10n.settings)),
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          // The end scrolls clear of the navigation bar.
+          padding:
+              MediaQuery.paddingOf(context) +
+              const EdgeInsets.only(top: 8, bottom: 16),
           children: [
-            _Setting<GameMode>(
+            SectionGroup(
               title: l10n.game,
-              value: settings.mode,
-              choices: {
-                GameMode.sequence: l10n.gameSequence,
-                GameMode.free: l10n.gameFree,
-              },
-              onChanged: (v) => settings.mode = v,
-            ),
-            _Setting<Instrument>(
-              title: l10n.instrument,
-              value: settings.instrument,
-              choices: {
-                Instrument.circle: l10n.instrumentCircle,
-                Instrument.xylophone: l10n.instrumentXylophone,
-              },
-              onChanged: (v) => settings.instrument = v,
-            ),
-            _Setting<NoteLabels>(
-              title: l10n.labels,
-              value: settings.labelsFor(locale),
-              choices: {
-                NoteLabels.none: l10n.labelsNone,
-                NoteLabels.solfege: l10n.labelsSolfege,
-                NoteLabels.letters: l10n.labelsLetters,
-              },
-              onChanged: (v) => settings.labels = v,
-            ),
-            _Setting<int>(
-              title: l10n.activeSlices,
-              hint: l10n.activeSlicesHint,
-              value: settings.activeCount,
-              choices: {for (final n in AppSettings.activeChoices) n: '$n'},
-              onChanged: (v) => settings.activeCount = v,
-            ),
-            _Setting<int>(
-              title: l10n.startLength,
-              value: settings.startLength,
-              choices: {for (final n in AppSettings.startChoices) n: '$n'},
-              onChanged: (v) => settings.startLength = v,
-            ),
-            _Setting<int>(
-              title: l10n.longest,
-              hint: l10n.notesHint,
-              value: settings.longest,
-              choices: {for (final n in AppSettings.longestChoices) n: '$n'},
-              onChanged: (v) => settings.longest = v,
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.info_outline_rounded),
-              title: Text(l10n.about.toUpperCase()),
-              onTap: () => showDialog<void>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text(l10n.appTitle.toUpperCase()),
-                  content: Text(l10n.aboutText.toUpperCase()),
-                  actions: [
-                    TextButton(
-                      onPressed: () => showLicensePage(
-                        context: context,
-                        applicationName: l10n.appTitle,
-                      ),
-                      child: Text(l10n.licences.toUpperCase()),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.close.toUpperCase()),
-                    ),
-                  ],
+              children: [
+                MenuTile<GameMode>(
+                  title: l10n.gameMode,
+                  selected: settings.mode,
+                  choices: {
+                    GameMode.sequence: l10n.gameSequence,
+                    GameMode.free: l10n.gameFree,
+                  },
+                  onSelected: (v) => settings.mode = v,
                 ),
-              ),
+                // Only the game of the sequences has sequences.
+                if (settings.mode == GameMode.sequence) ...[
+                  MenuTile<int>(
+                    title: l10n.startLength,
+                    selected: settings.startLength,
+                    choices: {
+                      for (final n in AppSettings.startChoices)
+                        n: l10n.noteCount(n),
+                    },
+                    onSelected: (v) => settings.startLength = v,
+                  ),
+                  MenuTile<int>(
+                    title: l10n.longest,
+                    hint: l10n.longestHint,
+                    selected: settings.longest,
+                    choices: {
+                      for (final n in AppSettings.longestChoices)
+                        n: l10n.noteCount(n),
+                    },
+                    onSelected: (v) => settings.longest = v,
+                  ),
+                ],
+              ],
+            ),
+            SectionGroup(
+              title: l10n.instrument,
+              children: [
+                MenuTile<Instrument>(
+                  title: l10n.instrumentShape,
+                  selected: settings.instrument,
+                  choices: {
+                    Instrument.circle: l10n.instrumentCircle,
+                    Instrument.xylophone: l10n.instrumentXylophone,
+                  },
+                  onSelected: (v) => settings.instrument = v,
+                ),
+                MenuTile<NoteLabels>(
+                  title: l10n.labels,
+                  selected: settings.labelsFor(locale),
+                  choices: {
+                    NoteLabels.none: l10n.labelsNone,
+                    NoteLabels.solfege: l10n.labelsSolfege,
+                    NoteLabels.letters: l10n.labelsLetters,
+                  },
+                  onSelected: (v) => settings.labels = v,
+                ),
+                MenuTile<int>(
+                  title: l10n.activeSlices,
+                  hint: l10n.activeSlicesHint,
+                  selected: settings.activeCount,
+                  choices: {
+                    for (final n in AppSettings.activeChoices)
+                      n: l10n.noteCount(n),
+                  },
+                  onSelected: (v) => settings.activeCount = v,
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            SectionGroup(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: _Caps(l10n.about),
+                  onTap: () => _showAbout(context, l10n),
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
-}
 
-/// One choice of the settings: its name, then the options side by side.
-class _Setting<T> extends StatelessWidget {
-  const _Setting({
-    required this.title,
-    required this.value,
-    required this.choices,
-    required this.onChanged,
-    this.hint,
-  });
-
-  final String title;
-  final String? hint;
-  final T value;
-  final Map<T, String> choices;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title.toUpperCase(), style: text.titleMedium),
-          if (hint != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              hint!.toUpperCase(),
-              style: text.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+  void _showAbout(BuildContext context, AppLocalizations l10n) =>
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: _Caps(l10n.appTitle),
+          content: _Caps(l10n.aboutText),
+          scrollable: true,
+          actions: [
+            TextButton(
+              onPressed: () => showLicensePage(
+                context: context,
+                applicationName: l10n.appTitle,
               ),
+              child: _Caps(l10n.licences),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: _Caps(l10n.close),
             ),
           ],
-          const SizedBox(height: 8),
-          SegmentedButton<T>(
-            showSelectedIcon: false,
-            segments: [
-              for (final e in choices.entries)
-                ButtonSegment(value: e.key, label: Text(e.value.toUpperCase())),
-            ],
-            selected: {value},
-            onSelectionChanged: (s) => onChanged(s.first),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
+}
+
+/// A text written in capitals and heard by a screen reader as it is.
+class _Caps extends StatelessWidget {
+  const _Caps(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text.toUpperCase(), semanticsLabel: text);
 }

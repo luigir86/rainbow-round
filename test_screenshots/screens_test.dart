@@ -4,9 +4,9 @@
 // The images land in test_screenshots/goldens/ (not committed).
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rainbow_round/app/rainbow_app.dart';
 import 'package:rainbow_round/app/settings.dart';
 import 'package:rainbow_round/audio/note_player.dart';
@@ -27,9 +27,9 @@ Future<void> loadFont(String family, List<String> files) async {
 
 void main() {
   setUpAll(() async {
-    await loadFont('Edwin', [
-      'assets/fonts/Edwin-Roman.otf',
-      'assets/fonts/Edwin-Bold.otf',
+    await loadFont('GoogleSansFlexRounded', [
+      for (final weight in ['Regular', 'Medium', 'Bold'])
+        'assets/fonts/GoogleSansFlexRounded-$weight.ttf',
     ]);
     final sdk = File(Platform.resolvedExecutable)
         .parent
@@ -135,6 +135,48 @@ void main() {
     ),
   );
 
+  for (final (name, size, instrument) in const [
+    ('11_eight', Size(412, 915), Instrument.circle),
+    ('12_eight_small', Size(360, 640), Instrument.circle),
+    ('13_eight_landscape', Size(915, 412), Instrument.circle),
+    ('14_eight_xylophone', Size(412, 915), Instrument.xylophone),
+    ('15_eight_xylophone_landscape', Size(915, 412), Instrument.xylophone),
+  ]) {
+    testWidgets(
+      name,
+      (tester) => shoot(
+        tester,
+        name,
+        (player) async {
+          final circle = instrument == Instrument.circle;
+          final box = tester.getRect(
+            circle ? find.byType(RainbowCircle) : find.byType(Xylophone),
+          );
+          final bars = XylophoneGeometry(box.size, 7);
+          await tester.tapAt(
+            circle ? box.center : box.topLeft + bars.button.center,
+          );
+          // From four notes up to eight, and five of these repeated.
+          for (var length = 4; length <= 8; length++) {
+            await tester.pump(const Duration(seconds: 10));
+            final heard = player.played.sublist(player.played.length - length);
+            for (final n in heard.take(length == 8 ? 5 : length)) {
+              await tester.tapAt(
+                circle ? sliceAt(tester, n) : box.topLeft + bars.bar(n).center,
+              );
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+          }
+          await tester.pump(const Duration(milliseconds: 500));
+        },
+        settings: AppSettings()
+          ..startLength = 4
+          ..instrument = instrument,
+        size: size,
+      ),
+    );
+  }
+
   testWidgets(
     'free with letters and four slices',
     (tester) => shoot(
@@ -163,7 +205,7 @@ void main() {
     'settings',
     (tester) => shoot(tester, '8_settings', (_) async {
       final g = await tester.startGesture(
-        tester.getCenter(find.byIcon(Icons.settings_rounded)),
+        tester.getCenter(find.byIcon(Icons.settings_outlined)),
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));

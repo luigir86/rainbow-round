@@ -1,13 +1,17 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rainbow_round/app/rainbow_app.dart';
 import 'package:rainbow_round/app/settings.dart';
 import 'package:rainbow_round/app/settings_page.dart';
+import 'package:rainbow_round/app/theme.dart';
 import 'package:rainbow_round/audio/note_player.dart';
 import 'package:rainbow_round/game/game_controller.dart';
 import 'package:rainbow_round/game/notes.dart';
 import 'package:rainbow_round/l10n/app_localizations.dart';
 import 'package:rainbow_round/widgets/rainbow_circle.dart';
+import 'package:rainbow_round/widgets/sequence_tiles.dart';
 import 'package:rainbow_round/widgets/xylophone.dart';
 
 void main() {
@@ -70,11 +74,13 @@ void main() {
   testWidgets('every text on the screen is in capitals', (tester) async {
     final settings = AppSettings()..mode = GameMode.free;
     await pumpApp(tester, settings: settings);
-    // The names on the slices and in the dots are painted from these.
+    // The names on the slices and in the tiles are painted from these.
     expect(NoteLabels.solfege.shownName(4), 'SOL');
     await tester.pumpWidget(
       MaterialApp(
+        theme: RoundTheme.dark,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('it'),
         home: SettingsPage(settings: settings),
       ),
@@ -156,9 +162,74 @@ void main() {
     expect(player.played.skip(7), longer);
   });
 
+  testWidgets('no tile of the sequence moves while it is heard and repeated', (
+    tester,
+  ) async {
+    final settings = AppSettings()..startLength = 4;
+    final player = await pumpApp(tester, settings: settings);
+    // A name can be there twice: the first tile is the leftmost.
+    double first() => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(SequenceTiles),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => tester.getCenter(find.byWidget(t)).dx)
+        .reduce(math.min);
+    await tester.tapAt(tester.getCenter(find.byType(RainbowCircle)));
+    await tester.pump(GameController.leadIn);
+    final place = first();
+    await tester.pump(GameController.noteStep);
+    expect(first(), place);
+    await tester.pump(const Duration(seconds: 3));
+    expect(first(), place);
+    await tester.tapAt(sliceAt(tester, player.played.first));
+    await tester.pump();
+    expect(first(), place);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a long sequence goes on under its first note, and the circle '
+      'stays where it was', (tester) async {
+    tester.view.physicalSize = const Size(360, 640) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final settings = AppSettings()
+      ..startLength = 4
+      ..longest = 6;
+    final player = await pumpApp(tester, settings: settings);
+    final circle = tester.getRect(find.byType(RainbowCircle));
+    List<Offset> tiles() => [
+      for (final e
+          in find
+              .descendant(
+                of: find.byType(SequenceTiles),
+                matching: find.byType(Text),
+              )
+              .evaluate())
+        tester.getCenter(find.byWidget(e.widget)),
+    ];
+    await tester.tapAt(circle.center);
+    await tester.pump(const Duration(seconds: 4));
+    final four = tiles();
+    expect({for (final t in four) t.dy}, hasLength(1));
+    for (final n in List.of(player.played)) {
+      await tester.tapAt(sliceAt(tester, n));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(seconds: 8));
+    final five = tiles();
+    expect(five, hasLength(5));
+    expect(five.take(4), four);
+    expect(five.last.dx, moreOrLessEquals(four.first.dx, epsilon: 3));
+    expect(five.last.dy, greaterThan(four.first.dy));
+    expect(tester.getRect(find.byType(RainbowCircle)), circle);
+  });
+
   testWidgets('the gear opens the settings only when held', (tester) async {
     await pumpApp(tester);
-    final gear = find.byIcon(Icons.settings_rounded);
+    final gear = find.byIcon(Icons.settings_outlined);
     await tester.tap(gear);
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsNothing);
@@ -168,9 +239,14 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
+    // The menu of the mode; free play has no sequences to set.
+    expect(find.text('PRIMA SEQUENZA'), findsOneWidget);
+    await tester.tap(find.text('ASCOLTA E RIPETI'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('GIOCO LIBERO'));
     await tester.pumpAndSettle();
     expect(find.text('GIOCO LIBERO'), findsOneWidget);
+    expect(find.text('PRIMA SEQUENZA'), findsNothing);
   });
 
   testWidgets('fits a small phone, in both orientations, with large text', (

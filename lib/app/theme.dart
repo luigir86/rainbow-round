@@ -1,45 +1,63 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
 import 'style.dart';
 
-/// Rainbow Round's look, in one place: the bronze on ebony of Low End, and
-/// the seven colours of the circle.
+/// The colours of the notes, and what is drawn on them.
 ///
-/// Always dark, flat, one accent (the bronze) for everything that is not a
-/// note. The notes have the colours of a children's xylophone or of
-/// Boomwhackers, in soft tints that keep dark text readable on them.
-abstract final class Palette {
-  /// The accent: the honey bronze of Low End.
-  static const bronze = Color(0xFFD4A373);
+/// Always dark and flat. The structure is Low End's, with its rule that
+/// each colour means one thing: one for **what can be touched**, one for
+/// **what is active**, and a colour of the rainbow is always a note.
+abstract final class NoteColors {
+  /// What is written on a light fill and on a dark one that is not a note.
+  static const inkOnLight = Color(0xFF1B1D2A);
+  static const inkOnDark = Color(0xFFFAF7F0);
 
-  // The ground, from the darkest up.
-  static const ebony = Color(0xFF141312);
-  static const ebonyShade1 = Color(0xFF1C1B19);
-  static const ebonyShade2 = Color(0xFF262422);
-  static const ebonyShade3 = Color(0xFF312F2C);
-  static const walnutDeep = Color(0xFF2B1D16);
+  /// The cross over a wrong note: a full red, the only one on the screen, so
+  /// that it stands out on the coral of the C too.
+  static const error = Color(0xFFEB3B41);
 
-  // Text.
-  static const inkOnLight = Color(0xFF1E1C1A);
-  static const inkOnDark = Color(0xFFEFEDEA);
-  static const inkOnDarkMuted = Color(0xFFC9C5BF);
-
-  /// The notes from C to B, round the rainbow with no orange (too close
-  /// to the red of the C): red, yellow, green, turquoise, blue, lavender
-  /// and magenta. Dark and light take turns, so that two neighbours differ
-  /// in lightness as well as in hue: that is what tells them apart for a
-  /// colour-blind child. Seven is odd, so round the circle one pair has
-  /// to break the turns: the magenta of the B and the red of the C, both
-  /// dark, which the blue in the magenta keeps apart for colour-blind
-  /// eyes as well.
+  /// The notes from C to B, round the rainbow in pastels, with no orange
+  /// (too close to the coral of the C).
+  ///
+  /// Made as Material makes its tonal palettes: in HCT, all with nearly the
+  /// same chroma (46), so that no note shouts over the others, and light
+  /// (tones 76 to 91). The tones are not all the same on purpose: with one
+  /// tone, the G and the A are one colour to eyes that do not see red. A
+  /// deeper and a lighter note take turns instead (`theme_test.dart`).
   static const rainbow = [
-    Color(0xFFC62828), // C, dark red
-    Color(0xFFFFD54F), // D, light yellow
-    Color(0xFF237A35), // E, dark green
-    Color(0xFF6FD3E0), // F, light turquoise
-    Color(0xFF2563C8), // G, dark blue
-    Color(0xFFC3B1FF), // A, light lavender
-    Color(0xFFA8327F), // B, dark magenta
+    Color(0xFFFFA491), // C, coral
+    Color(0xFFFFE48A), // D, butter
+    Color(0xFF7CD9A3), // E, mint
+    Color(0xFFB1EBFF), // F, sky
+    Color(0xFFA4B9FF), // G, periwinkle
+    Color(0xFFE6D2FF), // A, lilac
+    Color(0xFFFAA6E6), // B, pink
+  ];
+
+  /// Each note while a finger plays it: the same hue, a little fuller and
+  /// 13 tones deeper.
+  static const played = [
+    Color(0xFFEE745C), // C, coral
+    Color(0xFFE1BE36), // D, butter
+    Color(0xFF33B979), // E, mint
+    Color(0xFF5DCCEB), // F, sky
+    Color(0xFF7194FA), // G, periwinkle
+    Color(0xFFC9A5FF), // A, lilac
+    Color(0xFFDE7BCB), // B, pink
+  ];
+
+  /// The name of each note on its colour: the same hue at tone 20, as
+  /// Material writes on a colour of a dark theme.
+  static const inks = [
+    Color(0xFF5F1609), // C, coral
+    Color(0xFF3B2F00), // D, butter
+    Color(0xFF003920), // E, mint
+    Color(0xFF003642), // F, sky
+    Color(0xFF002A77), // G, periwinkle
+    Color(0xFF3D2068), // A, lilac
+    Color(0xFF580F50), // B, pink
   ];
 }
 
@@ -48,137 +66,213 @@ abstract final class Palette {
 class RoundColors extends ThemeExtension<RoundColors> {
   const RoundColors({
     required this.disc,
-    required this.sliceOff,
+    required this.pressFill,
+    required this.onPressFill,
+    required this.activeFill,
+    required this.onActiveFill,
+    required this.asleep,
+    required this.off,
+    required this.asleepInk,
     required this.notes,
+    required this.played,
+    required this.inks,
   });
 
-  /// The disc under the slices, and the hub in the middle.
+  /// The disc of the circle: the ground itself.
   final Color disc;
 
-  /// A slice that is switched off in the settings.
-  final Color sliceOff;
+  /// What is there to be touched: the middle with the ear.
+  final Color pressFill;
+  final Color onPressFill;
 
-  /// The colour of each of the seven notes, from C to B.
+  /// What is active: the star at the end, the note to play now.
+  final Color activeFill;
+  final Color onActiveFill;
+
+  /// The fill of a note that cannot be played now: grey, a little lighter
+  /// than the ground.
+  final Color asleep;
+
+  /// The fill of a note switched off in the settings: barely there.
+  final Color off;
+
+  /// The name on a slice that cannot be played now (4.5 : 1 on [asleep]).
+  final Color asleepInk;
+
+  /// The colour of each of the seven notes, from C to B: at rest, under a
+  /// finger, and of its name.
   final List<Color> notes;
+  final List<Color> played;
+  final List<Color> inks;
 
   static RoundColors of(BuildContext context) =>
       Theme.of(context).extension<RoundColors>()!;
 
-  /// [note] lit: lighter, as if a light came on under it.
-  Color lit(int note) => Color.lerp(notes[note], Colors.white, 0.5)!;
-
-  /// The ink that reads best on [background]: the name of a note on its
-  /// colour, light on the dark notes and dark on the light ones.
-  static Color inkOn(Color background) => _readableOn(background);
-
-  /// [note] while the circle cannot be played: grey, with a hint of its
-  /// colour, so the whole circle looks switched off and only the note
-  /// that sounds has its colour.
-  Color asleep(int note) {
-    final c = notes[note];
-    final grey = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
-    final flat = Color.from(alpha: 1, red: grey, green: grey, blue: grey);
-    return Color.lerp(Color.lerp(flat, c, 0.15), disc, 0.55)!;
-  }
-
   @override
-  RoundColors copyWith({Color? disc, Color? sliceOff, List<Color>? notes}) =>
-      RoundColors(
-        disc: disc ?? this.disc,
-        sliceOff: sliceOff ?? this.sliceOff,
-        notes: notes ?? this.notes,
-      );
+  RoundColors copyWith({
+    Color? disc,
+    Color? pressFill,
+    Color? onPressFill,
+    Color? activeFill,
+    Color? onActiveFill,
+    Color? asleep,
+    Color? off,
+    Color? asleepInk,
+    List<Color>? notes,
+    List<Color>? played,
+    List<Color>? inks,
+  }) => RoundColors(
+    disc: disc ?? this.disc,
+    pressFill: pressFill ?? this.pressFill,
+    onPressFill: onPressFill ?? this.onPressFill,
+    activeFill: activeFill ?? this.activeFill,
+    onActiveFill: onActiveFill ?? this.onActiveFill,
+    asleep: asleep ?? this.asleep,
+    off: off ?? this.off,
+    asleepInk: asleepInk ?? this.asleepInk,
+    notes: notes ?? this.notes,
+    played: played ?? this.played,
+    inks: inks ?? this.inks,
+  );
 
   @override
   RoundColors lerp(RoundColors? other, double t) {
     if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    List<Color> mixAll(List<Color> a, List<Color> b) => [
+      for (final (i, color) in a.indexed) mix(color, b[i]),
+    ];
     return RoundColors(
-      disc: Color.lerp(disc, other.disc, t)!,
-      sliceOff: Color.lerp(sliceOff, other.sliceOff, t)!,
-      notes: [
-        for (var i = 0; i < notes.length; i++)
-          Color.lerp(notes[i], other.notes[i], t)!,
-      ],
+      disc: mix(disc, other.disc),
+      pressFill: mix(pressFill, other.pressFill),
+      onPressFill: mix(onPressFill, other.onPressFill),
+      activeFill: mix(activeFill, other.activeFill),
+      onActiveFill: mix(onActiveFill, other.onActiveFill),
+      asleep: mix(asleep, other.asleep),
+      off: mix(off, other.off),
+      asleepInk: mix(asleepInk, other.asleepInk),
+      notes: mixAll(notes, other.notes),
+      played: mixAll(played, other.played),
+      inks: mixAll(inks, other.inks),
     );
   }
 }
 
 abstract final class RoundTheme {
-  static const radius = RoundShape.radius;
+  /// The status bar and the navigation bar: see-through, the app drawn
+  /// under them from edge to edge, light icons on the dark screen.
+  static const systemBars = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarContrastEnforced: false,
+  );
 
-  /// The bronze mixed into the ebony: the more of it, the stronger.
-  static Color tint(double amount) =>
-      Color.lerp(Palette.ebony, Palette.bronze, amount)!;
+  /// The one theme of the app.
+  static final dark = forPalette(RoundPalette.anthracite);
 
-  /// The one theme: dark, bronze on ebony, as Low End.
-  static final dark = () {
-    final container = tint(0.2);
-    final secondary = tint(0.58);
-    final disc = tint(0.1);
+  /// The whole theme from the colours of [p]. The amounts of tint in every
+  /// shade are Low End's (`LowEndTheme.forPalette`).
+  static ThemeData forPalette(RoundPalette p) {
+    Color shade(double amount) => Color.lerp(p.ground, p.tint, amount)!;
+    final ground = p.ground;
+    final ink = p.ink;
+    final onActive = _readableOn(p.active);
     return _build(
       ColorScheme(
         brightness: Brightness.dark,
-        primary: Palette.bronze,
-        onPrimary: Palette.walnutDeep,
-        primaryContainer: container,
-        onPrimaryContainer: Palette.inkOnDark,
-        secondary: secondary,
-        onSecondary: Palette.inkOnLight,
-        secondaryContainer: container,
-        onSecondaryContainer: Palette.inkOnDark,
-        error: const Color(0xFFFF5F56),
-        onError: Palette.walnutDeep,
-        surface: Palette.ebony,
-        onSurface: Palette.inkOnDark,
-        onSurfaceVariant: Color.lerp(
-          Palette.inkOnDarkMuted,
-          Palette.bronze,
-          0.25,
-        )!,
-        surfaceContainerLowest: Colors.black,
-        surfaceContainerLow: Palette.ebonyShade1,
-        surfaceContainer: Palette.ebonyShade1,
-        surfaceContainerHigh: Palette.ebonyShade2,
-        surfaceContainerHighest: Palette.ebonyShade3,
-        outline: tint(0.75),
-        outlineVariant: tint(0.26),
+        primary: ink,
+        onPrimary: ground,
+        primaryContainer: p.active,
+        onPrimaryContainer: onActive,
+        secondary: p.active,
+        onSecondary: onActive,
+        secondaryContainer: p.active,
+        onSecondaryContainer: onActive,
+        error: NoteColors.error,
+        onError: ground,
+        surface: ground,
+        onSurface: ink,
+        onSurfaceVariant: shade(0.76),
+        surfaceContainerLowest: ground,
+        surfaceContainerLow: shade(0.02),
+        surfaceContainer: shade(0.02),
+        surfaceContainerHigh: shade(0.06),
+        surfaceContainerHighest: shade(0.1),
+        outline: shade(0.585),
+        outlineVariant: shade(0.18),
       ),
-      RoundColors(disc: disc, sliceOff: tint(0.2), notes: Palette.rainbow),
+      RoundColors(
+        disc: ground,
+        pressFill: p.touch,
+        onPressFill: _readableOn(p.touch),
+        activeFill: p.active,
+        onActiveFill: onActive,
+        asleep: shade(0.12),
+        off: shade(0.04),
+        asleepInk: shade(0.76),
+        notes: NoteColors.rainbow,
+        played: NoteColors.played,
+        inks: NoteColors.inks,
+      ),
     );
-  }();
+  }
 
   static ThemeData _build(ColorScheme scheme, RoundColors colors) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
-    );
     return ThemeData(
-      // Edwin (SIL OFL), the font of Low End, bundled in assets/fonts.
-      fontFamily: 'Edwin',
+      // Google Sans Flex with round ends (SIL OFL), in assets/fonts.
+      fontFamily: RoundType.family,
       colorScheme: scheme,
       textTheme: RoundType.textTheme,
       scaffoldBackgroundColor: scheme.surface,
+      // Android's own page transition, without pictures of the pages: they
+      // showed empty frames on Luigi's phone in Low End.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          ...const PageTransitionsTheme().builders,
+          TargetPlatform.android: const PredictiveBackPageTransitionsBuilder(
+            allowSnapshotting: false,
+          ),
+        },
+      ),
       extensions: [colors],
       appBarTheme: AppBarTheme(
+        systemOverlayStyle: systemBars,
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'Edwin',
+          fontFamily: RoundType.family,
           fontSize: RoundType.title,
           color: scheme.onSurface,
           fontWeight: FontWeight.w700,
+          letterSpacing: 0.2,
         ),
       ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(shape: shape),
+      // The menu of every choice: round corners, on the raised surface.
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RoundShape.radius),
+        ),
+        elevation: 3,
+        menuPadding: const EdgeInsets.symmetric(vertical: 8),
       ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: SegmentedButton.styleFrom(
-          minimumSize: const Size(0, 48),
-          selectedBackgroundColor: scheme.primaryContainer,
-          selectedForegroundColor: scheme.onPrimaryContainer,
-          foregroundColor: scheme.onSurfaceVariant,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        strokeCap: StrokeCap.round,
+      ),
+      // Buttons are pills that square off while pressed: Material 3
+      // Expressive's own shapes, never set by hand.
+      filledButtonTheme: FilledButtonThemeData(
+        variant: StyleVariant.material3Expressive,
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.pressFill,
+          foregroundColor: colors.onPressFill,
         ),
       ),
     );
@@ -193,8 +287,8 @@ Color _readableOn(Color background) {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  return ratio(background, Palette.inkOnLight) >=
-          ratio(background, Palette.inkOnDark)
-      ? Palette.inkOnLight
-      : Palette.inkOnDark;
+  return ratio(background, NoteColors.inkOnLight) >=
+          ratio(background, NoteColors.inkOnDark)
+      ? NoteColors.inkOnLight
+      : NoteColors.inkOnDark;
 }
