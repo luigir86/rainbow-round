@@ -19,6 +19,7 @@ A circle of seven coloured notes, from C to B (or, in the settings, a xylophone 
   - It starts with **two notes**. Each sequence repeated right empties the circle again at once and comes back with one more note, with no reward in between.
   - **A mistake** makes no sound: the wrong note appears crossed in red in its place among the tiles and the circle empties. After a second the middle lights up with the ear; touching it plays **the same sequence** again.
   - At **eight notes** (the most; 4 or 6 can be set in the settings) the game ends with the one celebration: every slice in its colour and a star in the middle, in silence. Then the middle waits for a new game.
+- **Or a song** (settings → Song): ten real tunes in the public domain on the seven notes, only their first phrase (FRA MARTINO, JINGLE BELLS, TANTI AUGURI, INNO ALLA GIOIA and six more, `lib/game/songs.dart`). The same game, with the song's own rhythm: it grows a beat at a time, and two notes in one beat (two eighths, or a dotted note and its short one) come in together and share a tile, each half as wide, the name written down it. Every note is on, and the song sets its own length: up to fifteen notes, on lines of five.
 - **Or a xylophone** (settings → Instrument): seven bars from the C on the left to the B on the right, with the middle as a button above them.
 - **Free play** (settings → Game): the circle is a little piano.
 - **Settings for the grown-up** behind the gear, which opens only when **held for two seconds**: the game, what is written on the slices, the instrument, how many notes are on (3 to 7, from the C up), the first and the longest sequence.
@@ -29,7 +30,7 @@ The sound is the Salamander Grand Piano of Low End (public domain), four notes p
 
 ## Not yet
 
-The songs mode (about ten real tunes on the seven notes, up to twelve notes each), levels 2 and 3 of the tiles (fading, memory), the colours → notes path, the "echo" variant of free play, volume, an icon of its own.
+Levels 2 and 3 of the tiles (fading, memory), the colours → notes path, the "echo" variant of free play, volume.
 
 ## Web version
 

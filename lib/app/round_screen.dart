@@ -56,10 +56,15 @@ class RoundScreen extends StatelessWidget {
               game: game,
               labels: labels,
               spokenLabels: spoken,
-              longest: settings.longest,
+              longest: game.longestBeats,
               // Under a xylophone lying down there is room for one line only,
-              // but a long one.
-              columns: xylophone && landscape ? 8 : 4,
+              // but a long one. A song longer than two lines of four has
+              // lines of five, three at most.
+              columns: xylophone && landscape
+                  ? 8
+                  : game.longestBeats > 8
+                  ? 5
+                  : 4,
             );
             // Seven bars side by side need nearly the whole width of a narrow
             // phone to be as wide as a finger.

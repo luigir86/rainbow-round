@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/notes.dart';
+import '../game/songs.dart';
 
 /// What the circle does.
 enum GameMode {
@@ -48,6 +49,7 @@ class AppSettings extends ChangeNotifier {
     _startLength = startChoices.contains(start) ? start! : 2;
     final longest = _read<int>(prefs, _longestKey);
     _longest = longestChoices.contains(longest) ? longest! : 8;
+    _song = Song.values.asNameMap()[_read<String>(prefs, _songKey)];
   }
 
   static Future<AppSettings> load() async =>
@@ -61,6 +63,7 @@ class AppSettings extends ChangeNotifier {
   static const _activeKey = 'activeSlices';
   static const _startKey = 'startLength';
   static const _longestKey = 'longestSequence';
+  static const _songKey = 'song';
 
   static const activeChoices = [3, 4, 5, 6, 7];
   static const startChoices = [1, 2, 3, 4];
@@ -77,6 +80,7 @@ class AppSettings extends ChangeNotifier {
   int _activeCount = Notes.count;
   int _startLength = 2;
   int _longest = 8;
+  Song? _song;
 
   GameMode get mode => _mode;
   set mode(GameMode value) {
@@ -139,6 +143,20 @@ class AppSettings extends ChangeNotifier {
     if (value == _longest || !longestChoices.contains(value)) return;
     _longest = value;
     _prefs?.setInt(_longestKey, value);
+    notifyListeners();
+  }
+
+  /// The song the circle plays and the child repeats, or null for notes
+  /// picked at random. A song has its own length and needs every note.
+  Song? get song => _song;
+  set song(Song? value) {
+    if (value == _song) return;
+    _song = value;
+    if (value == null) {
+      _prefs?.remove(_songKey);
+    } else {
+      _prefs?.setString(_songKey, value.name);
+    }
     notifyListeners();
   }
 }

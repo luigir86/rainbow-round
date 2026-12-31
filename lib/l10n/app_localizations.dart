@@ -191,6 +191,84 @@ abstract class AppLocalizations {
   /// **'Once it is repeated, the game is celebrated and ends.'**
   String get longestHint;
 
+  /// No description provided for @song.
+  ///
+  /// In en, this message translates to:
+  /// **'Song'**
+  String get song;
+
+  /// No description provided for @songHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A song sets its own length and lights every note.'**
+  String get songHint;
+
+  /// No description provided for @songRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random notes'**
+  String get songRandom;
+
+  /// No description provided for @songAlleMeineEntchen.
+  ///
+  /// In en, this message translates to:
+  /// **'Alle meine Entchen'**
+  String get songAlleMeineEntchen;
+
+  /// No description provided for @songFraMartino.
+  ///
+  /// In en, this message translates to:
+  /// **'Frère Jacques'**
+  String get songFraMartino;
+
+  /// No description provided for @songAuClairDeLaLune.
+  ///
+  /// In en, this message translates to:
+  /// **'Au clair de la lune'**
+  String get songAuClairDeLaLune;
+
+  /// No description provided for @songRowYourBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Row, Row, Row Your Boat'**
+  String get songRowYourBoat;
+
+  /// No description provided for @songJingleBells.
+  ///
+  /// In en, this message translates to:
+  /// **'Jingle Bells'**
+  String get songJingleBells;
+
+  /// No description provided for @songMaryHadALittleLamb.
+  ///
+  /// In en, this message translates to:
+  /// **'Mary Had a Little Lamb'**
+  String get songMaryHadALittleLamb;
+
+  /// No description provided for @songTwinkle.
+  ///
+  /// In en, this message translates to:
+  /// **'Twinkle, Twinkle, Little Star'**
+  String get songTwinkle;
+
+  /// No description provided for @songOldMacDonald.
+  ///
+  /// In en, this message translates to:
+  /// **'Old MacDonald'**
+  String get songOldMacDonald;
+
+  /// No description provided for @songHappyBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy Birthday'**
+  String get songHappyBirthday;
+
+  /// No description provided for @songOdeToJoy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ode to Joy'**
+  String get songOdeToJoy;
+
   /// No description provided for @noteCount.
   ///
   /// In en, this message translates to:
