@@ -10,7 +10,7 @@ abstract final class Notes {
   static const letters = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 }
 
-/// What is written on the slices and in the dots.
+/// What is written on the slices and in the tiles.
 enum NoteLabels {
   /// Only the colour.
   none,

@@ -135,6 +135,48 @@ void main() {
     ),
   );
 
+  for (final (name, size, instrument) in const [
+    ('11_eight', Size(412, 915), Instrument.circle),
+    ('12_eight_small', Size(360, 640), Instrument.circle),
+    ('13_eight_landscape', Size(915, 412), Instrument.circle),
+    ('14_eight_xylophone', Size(412, 915), Instrument.xylophone),
+    ('15_eight_xylophone_landscape', Size(915, 412), Instrument.xylophone),
+  ]) {
+    testWidgets(
+      name,
+      (tester) => shoot(
+        tester,
+        name,
+        (player) async {
+          final circle = instrument == Instrument.circle;
+          final box = tester.getRect(
+            circle ? find.byType(RainbowCircle) : find.byType(Xylophone),
+          );
+          final bars = XylophoneGeometry(box.size, 7);
+          await tester.tapAt(
+            circle ? box.center : box.topLeft + bars.button.center,
+          );
+          // From four notes up to eight, and five of these repeated.
+          for (var length = 4; length <= 8; length++) {
+            await tester.pump(const Duration(seconds: 10));
+            final heard = player.played.sublist(player.played.length - length);
+            for (final n in heard.take(length == 8 ? 5 : length)) {
+              await tester.tapAt(
+                circle ? sliceAt(tester, n) : box.topLeft + bars.bar(n).center,
+              );
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+          }
+          await tester.pump(const Duration(milliseconds: 500));
+        },
+        settings: AppSettings()
+          ..startLength = 4
+          ..instrument = instrument,
+        size: size,
+      ),
+    );
+  }
+
   testWidgets(
     'free with letters and four slices',
     (tester) => shoot(

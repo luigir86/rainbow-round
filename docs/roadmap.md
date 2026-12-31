@@ -39,7 +39,7 @@ Il codice in comune si **copia**, non si mette in una libreria condivisa: Low En
 
 ## In ordine
 
-1. **La base di Low End** (fatta sul ramo, da provare): tema antracite, note pastello, cerchio tondo, puntini, impostazioni, prove.
+1. **La base di Low End** (fatta sul ramo, da provare): tema antracite, note pastello, cerchio tondo, note della sequenza in quadrati stondati, impostazioni, prove.
 2. **L'identità**: un'icona propria (oggi c'è ancora quella di Flutter) e l'apertura senza lampi. Proposta: il cerchio dei sette colori pastello sull'antracite.
 3. **I brani**: una decina di melodie vere sulle sette note, al posto delle sequenze a caso. Lo stesso gioco, lo stesso schermo; il brano si sceglie nelle impostazioni.
 4. **La pubblicazione**: firma, scheda del Play Store e test interno, con i flussi di lavoro di Low End.
@@ -50,5 +50,5 @@ Il codice in comune si **copia**, non si mette in una libreria condivisa: Low En
 
 ## Idee, non ora
 
-- I livelli 2 e 3 dei puntini (che svaniscono, poi a memoria).
+- I livelli 2 e 3 della sequenza scritta (che svanisce, poi a memoria).
 - Il percorso dai colori alle note.

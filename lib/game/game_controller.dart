@@ -22,7 +22,7 @@ enum Phase {
   /// The child repeats the sequence.
   yourTurn,
 
-  /// A wrong note, crossed out in the dots: for a moment nothing answers.
+  /// A wrong note, crossed out in the tiles: for a moment nothing answers.
   oops,
 
   /// After a mistake, waiting for the middle to be touched, which plays
@@ -118,7 +118,7 @@ class GameController extends ChangeNotifier {
   List<int> get sequence => List.unmodifiable(_sequence);
 
   /// How many notes of the sequence have been heard so far in this
-  /// listening: their dots are shown.
+  /// listening: their tiles are shown.
   int get shown => _shown;
 
   /// How many notes the child has repeated right so far. After a mistake,
@@ -128,7 +128,7 @@ class GameController extends ChangeNotifier {
   /// The slices lit now: the one the circle plays, the ones touched.
   Set<int> get lit => {..._played, ..._held.keys, ..._flashing.keys};
 
-  /// The slice touched by mistake, crossed out in the dots until the
+  /// The slice touched by mistake, crossed out in the tiles until the
   /// sequence is heard again.
   int? get wrong => _wrong;
 
@@ -200,7 +200,7 @@ class GameController extends ChangeNotifier {
   }
 
   /// A random note of those lit, not the same as the last one, so that two
-  /// dots in a row never look like one.
+  /// tiles in a row never look like one.
   int _nextNote() {
     if (_active < 2) return 0;
     final last = _sequence.isEmpty ? null : _sequence.last;
@@ -314,7 +314,7 @@ class GameController extends ChangeNotifier {
   }
 
   void _mistake(int note) {
-    // Silent: the wrong note makes no sound, the dot is crossed out and
+    // Silent: the wrong note makes no sound, the tile is crossed out and
     // the circle empties.
     _cancelTimers();
     _phase = Phase.oops;

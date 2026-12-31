@@ -52,7 +52,4 @@ abstract final class RoundShape {
 
   /// Corner radius of cards, menus and groups of settings.
   static const radius = 28.0;
-
-  /// Height of the row under the circle.
-  static const rowHeight = 64.0;
 }

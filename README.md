@@ -12,12 +12,12 @@ A circle of seven coloured notes, from C to B (or, in the settings, a xylophone 
 
 ## What it does now
 
-- **One screen, one instrument.** A circle of seven slices, C to B, going up clockwise from the top. The colours are pastels round the rainbow (coral, butter, mint, sky, periwinkle, lilac, pink) on a neutral anthracite, the lighter and the deeper taking turns, so that two neighbours are told apart by colour-blind eyes as well; the note names are on them (Do Re Mi or C D E, or colours only). The slices are very round, with a middle of seven petals. Under it, the row of dots of the sequence, each in its place from the start, the one to play now in a pale ring; nothing else, apart from the gear.
+- **One screen, one instrument.** A circle of seven slices, C to B, going up clockwise from the top. The colours are pastels round the rainbow (coral, butter, mint, sky, periwinkle, lilac, pink) on a neutral anthracite, the lighter and the deeper taking turns, so that two neighbours are told apart by colour-blind eyes as well; the note names are on them (Do Re Mi or C D E, or colours only). The slices are very round, with a middle of seven petals. Under it, the sequence in rounded tiles with the names of the notes, four on a line and at most two lines, each in its place from the start, the one to play now in a pale ring; nothing else, apart from the gear.
 - **Listen and repeat**, the game:
   - **The middle does one thing: it plays the sequence.** When it can be touched it is lit with an ear; at every other moment it is dark and empty, and touching it does nothing.
-  - **The circle has its colours only when the child can play.** While it plays the sequence (and before the start, and after a mistake) every slice is grey, and only the note that sounds is filled with its colour, with its dot appearing underneath. Touches make no sound and are not kept. When the sequence ends the colours come back: that is the child's turn, with no sound and no other sign.
+  - **The circle has its colours only when the child can play.** While it plays the sequence (and before the start, and after a mistake) every slice is grey, and only the note that sounds is filled with its colour, with its tile appearing underneath. Touches make no sound and are not kept. When the sequence ends the colours come back: that is the child's turn, with no sound and no other sign.
   - It starts with **two notes**. Each sequence repeated right empties the circle again at once and comes back with one more note, with no reward in between.
-  - **A mistake** makes no sound: the wrong note appears crossed in red in its place among the dots and the circle empties. After a second the middle lights up with the ear; touching it plays **the same sequence** again.
+  - **A mistake** makes no sound: the wrong note appears crossed in red in its place among the tiles and the circle empties. After a second the middle lights up with the ear; touching it plays **the same sequence** again.
   - At **eight notes** (the most; 4 or 6 can be set in the settings) the game ends with the one celebration: every slice in its colour and a star in the middle, in silence. Then the middle waits for a new game.
 - **Or a xylophone** (settings → Instrument): seven bars from the C on the left to the B on the right, with the middle as a button above them.
 - **Free play** (settings → Game): the circle is a little piano.
@@ -29,7 +29,7 @@ The sound is the Salamander Grand Piano of Low End (public domain), four notes p
 
 ## Not yet
 
-The songs mode (about ten real tunes on the seven notes, up to twelve notes each), levels 2 and 3 of the dots (fading, memory), the colours → notes path, the "echo" variant of free play, volume, an icon of its own.
+The songs mode (about ten real tunes on the seven notes, up to twelve notes each), levels 2 and 3 of the tiles (fading, memory), the colours → notes path, the "echo" variant of free play, volume, an icon of its own.
 
 ## Web version
 

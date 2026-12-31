@@ -43,7 +43,11 @@ Pastels made as Material makes its tonal palettes, in HCT (hue, chroma, tone): `
 
 ## The circle
 
-A ring from 0.54 to 0.98 of the radius, at most 420 dp wide. The slices are filled, without edges, with very round corners (26 dp outside, 14 towards the middle) and the same 8 dp between them all along. The middle is Material's cookie with seven sides, one for each note. The bars of the xylophone have round ends. **Nothing changes size or place**: a note lights up by its colour, and every dot of the sequence has its place from the start.
+A ring from 0.54 to 0.98 of the radius, at most 420 dp wide. The slices are filled, without edges, with very round corners (26 dp outside, 14 towards the middle) and the same 8 dp between them all along. The middle is Material's cookie with seven sides, one for each note. The bars of the xylophone have round ends. **Nothing changes size or place**: a note lights up by its colour.
+
+## The sequence
+
+Rounded tiles of 60 dp (corners of 16) with the name of the note in `titleLarge` (22), four on a line, at most two lines (Luigi: small dots were hard to read). Under a xylophone lying down, eight on one line. A short sequence is centred; a longer one goes on under its first note. Every tile has its place from the start, and the second line its room, so that nothing moves when the sequence grows. Filled when heard or played, only its edge while it is still to play, in a pale ring when it is the one to play now.
 
 ## Type
 
