@@ -71,24 +71,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get look => 'Aspetto';
-
-  @override
-  String get palette => 'Tema';
-
-  @override
-  String get paletteAnthracite => 'Antracite';
-
-  @override
-  String get paletteUltramarine => 'Oltremare';
-
-  @override
-  String get paletteAurora => 'Aurora';
-
-  @override
-  String get paletteLagoon => 'Laguna';
-
-  @override
   String get about => 'Informazioni su Rainbow Round';
 
   @override

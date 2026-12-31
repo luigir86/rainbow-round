@@ -4,7 +4,6 @@ import '../game/notes.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/menu_tile.dart';
 import '../widgets/section_group.dart';
-import 'palette.dart';
 import 'settings.dart';
 
 /// The grown-up's page, behind the gear held down, laid out as Low End's:
@@ -96,22 +95,6 @@ class SettingsPage extends StatelessWidget {
                       n: l10n.noteCount(n),
                   },
                   onSelected: (v) => settings.activeCount = v,
-                ),
-              ],
-            ),
-            SectionGroup(
-              title: l10n.look,
-              children: [
-                MenuTile<RoundPalettes>(
-                  title: l10n.palette,
-                  selected: settings.palette,
-                  choices: {
-                    RoundPalettes.anthracite: l10n.paletteAnthracite,
-                    RoundPalettes.ultramarine: l10n.paletteUltramarine,
-                    RoundPalettes.aurora: l10n.paletteAurora,
-                    RoundPalettes.lagoon: l10n.paletteLagoon,
-                  },
-                  onSelected: (v) => settings.palette = v,
                 ),
               ],
             ),

@@ -12,7 +12,7 @@ A circle of seven coloured notes, from C to B (or, in the settings, a xylophone 
 
 ## What it does now
 
-- **One screen, one instrument.** A circle of seven slices, C to B, going up clockwise from the top. The colours go round the rainbow without orange (too close to the red) and alternate dark and light (dark red, yellow, dark green, turquoise, dark blue, lavender, dark magenta), so two neighbours differ in lightness too, for colour-blind eyes as well; the note names are on them (Do Re Mi or C D E, or colours only). The circle is Low End's dial, with seven slices. Under it, the row of dots of the sequence, each in its place from the start, the one to play now in a pale ring; nothing else, apart from the gear.
+- **One screen, one instrument.** A circle of seven slices, C to B, going up clockwise from the top. The colours are pastels round the rainbow (coral, butter, mint, ice, periwinkle, lilac, orchid) on a neutral anthracite, the lighter and the deeper taking turns, so that two neighbours are told apart by colour-blind eyes as well; the note names are on them (Do Re Mi or C D E, or colours only). The circle is Low End's dial, with seven slices. Under it, the row of dots of the sequence, each in its place from the start, the one to play now in a pale ring; nothing else, apart from the gear.
 - **Listen and repeat**, the game:
   - **The middle does one thing: it plays the sequence.** When it can be touched it is lit with an ear; at every other moment it is dark and empty, and touching it does nothing.
   - **The circle has its colours only when the child can play.** While it plays the sequence (and before the start, and after a mistake) every slice is a bare edge, as what is off in Low End, and only the note that sounds is filled with its colour, with its dot appearing underneath. Touches make no sound and are not kept. When the sequence ends the colours come back: that is the child's turn, with no sound and no other sign.
@@ -22,7 +22,6 @@ A circle of seven coloured notes, from C to B (or, in the settings, a xylophone 
 - **Or a xylophone** (settings → Instrument): seven bars from the C on the left to the B on the right, with the middle as a button above them.
 - **Free play** (settings → Game): the circle is a little piano.
 - **Settings for the grown-up** behind the gear, which opens only when **held for two seconds**: the game, what is written on the slices, the instrument, how many notes are on (3 to 7, from the C up), the first and the longest sequence.
-- **Four themes**, all dark and quiet (settings → Look): Anthracite, neutral, where the only colours are the notes, Ultramarine, Aurora (blue and green) and Lagoon. The notes keep their colours.
 - **Capitals only**, everywhere (note names, settings), for a child who reads only capitals.
 - English and Italian; screen-reader labels on every slice and on the middle. Nothing in the game moves by itself.
 

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'palette.dart';
 import 'style.dart';
 
-/// The colours that are the same in every theme ([RoundPalettes]).
+/// The colours of the notes, and what is drawn on them.
 ///
 /// Always dark and flat. The structure is Low End's, with its rule that
 /// each colour means one thing: one for **what can be touched**, one for
@@ -14,25 +14,25 @@ abstract final class NoteColors {
   static const inkOnLight = Color(0xFF1B1D2A);
   static const inkOnDark = Color(0xFFFAF7F0);
 
-  /// The cross over a wrong note.
-  static const error = Color(0xFFFF5F56);
+  /// The cross over a wrong note: a full red, the only one on the screen, so
+  /// that it stands out on the coral of the C too.
+  static const error = Color(0xFFEB3B41);
 
-  /// The notes from C to B, round the rainbow with no orange (too close
-  /// to the red of the C): red, yellow, green, turquoise, blue, lavender
-  /// and magenta. Dark and light take turns, so that two neighbours differ
-  /// in lightness as well as in hue: that is what tells them apart for a
-  /// colour-blind child. Seven is odd, so round the circle one pair has
-  /// to break the turns: the magenta of the B and the red of the C, both
-  /// dark, which the blue in the magenta keeps apart for colour-blind
-  /// eyes as well.
+  /// The notes from C to B, round the rainbow in pastels, with no orange
+  /// (too close to the coral of the C). Luigi, 31 December 2026: the full
+  /// colours they replace were a punch in the eye.
+  ///
+  /// They were picked by lightness and hue (OKLCH), the lighter and the
+  /// deeper ones taking turns, so that two neighbours are also told apart
+  /// by a colour-blind child: `theme_test.dart` measures it.
   static const rainbow = [
-    Color(0xFFCB3431), // C, dark red
-    Color(0xFFFFD54F), // D, light yellow
-    Color(0xFF237A35), // E, dark green
-    Color(0xFF6FD3E0), // F, light turquoise
-    Color(0xFF2A68CC), // G, dark blue
-    Color(0xFFC3B1FF), // A, light lavender
-    Color(0xFFB53C8B), // B, dark magenta
+    Color(0xFFFA9182), // C, coral
+    Color(0xFFF9E6A1), // D, butter
+    Color(0xFF85D9B2), // E, mint
+    Color(0xFFAEECF9), // F, ice
+    Color(0xFF90AAEF), // G, periwinkle
+    Color(0xFFDAC2FE), // A, lilac
+    Color(0xFFE291D4), // B, orchid
   ];
 }
 
@@ -78,7 +78,7 @@ class RoundColors extends ThemeExtension<RoundColors> {
       Theme.of(context).extension<RoundColors>()!;
 
   /// [note] under a finger: lighter, as if a light came on under it.
-  Color lit(int note) => Color.lerp(notes[note], Colors.white, 0.5)!;
+  Color lit(int note) => Color.lerp(notes[note], Colors.white, 0.6)!;
 
   /// The ink that reads best on [background]: the name of a note on its
   /// colour, light on the dark notes and dark on the light ones.
@@ -140,16 +140,12 @@ abstract final class RoundTheme {
     systemNavigationBarContrastEnforced: false,
   );
 
-  static final _themes = {
-    for (final p in RoundPalettes.values) p: _forPalette(p.colors),
-  };
-
-  /// The theme of [palette], as chosen in the settings.
-  static ThemeData of(RoundPalettes palette) => _themes[palette]!;
+  /// The one theme of the app.
+  static final dark = forPalette(RoundPalette.anthracite);
 
   /// The whole theme from the colours of [p]. The amounts of tint in every
   /// shade are Low End's (`LowEndTheme.forPalette`).
-  static ThemeData _forPalette(RoundPalette p) {
+  static ThemeData forPalette(RoundPalette p) {
     Color shade(double amount) => Color.lerp(p.ground, p.tint, amount)!;
     final ground = p.ground;
     final ink = p.ink;

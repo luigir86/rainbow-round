@@ -8,7 +8,7 @@ Rainbow Round è **un quadrante di Low End con i colori**: stesso cerchio, stess
 
 Tre colori con un significato fisso:
 
-- **il colore del tocco** (grigio chiaro nel tema Antracite): quello che si tocca (il centro con l'orecchio);
+- **il colore del tocco** (grigio chiaro): quello che si tocca (il centro con l'orecchio);
 - **il colore chiaro**: quello che è attivo (la nota da suonare adesso, la stella);
 - **un colore dell'arcobaleno**: sempre e solo una nota.
 
@@ -16,7 +16,7 @@ Tre colori con un significato fisso:
 
 | Da Low End | In Rainbow Round |
 | --- | --- |
-| Un tema fatto di pochi colori, da cui nascono tutte le sfumature | uguale, con quattro temi da scegliere nelle impostazioni |
+| Un tema fatto di pochi colori, da cui nascono tutte le sfumature | uguale, con un tema solo: antracite |
 | Material 3 Expressive (`material_ui`), Flutter 3.50.4 | uguale |
 | Il quadrante: anello da 0,55 a 0,97 del raggio, centro da 0,52, angoli morbidi | uguale, con sette spicchi |
 | Quello che è spento è solo un bordo | il cerchio quando non si può suonare |
@@ -27,7 +27,7 @@ Tre colori con un significato fisso:
 
 ## Cosa non si prende, perché va contro i tre principi
 
-- **Il bronzo e l'ebano**: non adatti a un'app per bambini (Luigi, 31/12). Al loro posto l'antracite, neutro, e tre blu scurissimi, riposanti per gli occhi.
+- **Il bronzo e l'ebano**: non adatti a un'app per bambini (Luigi, 31/12). Al loro posto l'antracite, neutro, con le note in colori pastello.
 - **Le schede e lo scorrimento laterale**: qui c'è una schermata sola.
 - **Le tre righe di comandi sotto il cerchio**: resta solo la riga della sequenza, che si guarda e non si tocca.
 - **L'ingranaggio che si apre con un tocco**: qui va tenuto premuto, perché un bambino non lo apra per caso.
@@ -39,14 +39,13 @@ Il codice in comune si **copia**, non si mette in una libreria condivisa: Low En
 
 ## In ordine
 
-1. **La base di Low End** (fatta sul ramo, da provare): tema, cerchio, puntini, impostazioni, prove.
-2. **L'identità**: un'icona propria (oggi c'è ancora quella di Flutter) e l'apertura senza lampi. Proposta: il cerchio dei sette colori sul fondo del tema scelto.
+1. **La base di Low End** (fatta sul ramo, da provare): tema antracite, note pastello, cerchio, puntini, impostazioni, prove.
+2. **L'identità**: un'icona propria (oggi c'è ancora quella di Flutter) e l'apertura senza lampi. Proposta: il cerchio dei sette colori pastello sull'antracite.
 3. **I brani**: una decina di melodie vere sulle sette note, al posto delle sequenze a caso. Lo stesso gioco, lo stesso schermo; il brano si sceglie nelle impostazioni.
 4. **La pubblicazione**: firma, scheda del Play Store e test interno, con i flussi di lavoro di Low End.
 
 ## Da decidere
 
-- **Il tema con cui l'app parte**: antracite per ora; quelli non scelti si tengono nelle impostazioni o si tolgono?
 - **Lo xilofono**: resta come seconda forma o si toglie? Era una prova, e il terzo principio dice "mai due modi per la stessa cosa".
 
 ## Idee, non ora

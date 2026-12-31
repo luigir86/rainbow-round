@@ -19,7 +19,7 @@ flutter test test_screenshots --update-goldens   # look at the screens without a
 - One screen: the instrument (circle or xylophone), the dots, the gear. Only the slices/bars are played; the dots never react to touch.
 - The middle does one thing: it plays the sequence (to start, and after a mistake). In the colour of touch with an ear when it can be touched, dark and empty otherwise (the star at the end).
 - Each colour means one thing: one is what can be touched (`pressFill`), one what is active (`activeFill`), a colour of the rainbow is always and only a note.
-- The themes are dark and quiet, neutral or on the tones of blue (`lib/app/palette.dart`), chosen in the settings; not Low End's bronze and ebony (Luigi: wrong for a child). The notes have the same colours in all of them.
+- The look is anthracite and light grey, neutral (`lib/app/palette.dart`), and the notes are the only colours, in pastels (`NoteColors.rainbow`): never full, loud colours, nor Low End's bronze and ebony (Luigi). One theme, no choice of it in the settings.
 - The circle has its colours only when the child can play; otherwise its slices are bare edges and only the note that sounds shows its colour. Touches then make no sound and are not queued.
 - The child's turn is the colours coming back, never a sound: any sound there is taken for a note.
 - A mistake is silent: the wrong note crossed in red in the dots, bare circle, ~1 s lock, then the middle replays the same sequence. A round repeated right gets no reward; the only celebration (every slice lit + star, silent) is at the end of the game, eight notes at most (more is too many). Nothing moves by itself, and nothing changes size or place. Notes sound only for the sequence and under the child's fingers. No timers, no score.
@@ -29,7 +29,7 @@ flutter test test_screenshots --update-goldens   # look at the screens without a
 
 ## Conventions
 
-- Neighbouring notes alternate light and dark colours (colour-blind safe; B and C, both dark, are the one exception of an odd circle); text on a note uses `RoundColors.inkOn`.
+- Neighbouring notes differ in hue and a little in lightness, enough for colour-blind eyes (`theme_test.dart` measures it); text on a note uses `RoundColors.inkOn`.
 - Every user-visible text in both `.arb` files; colours from `lib/app/theme.dart`, sizes from `lib/app/style.dart`.
 - Game timings live in `GameController`; UI motion uses `Durations.*` and is zero with fewer animations.
 - Widgets come from `package:material_ui` (Material 3 Expressive), not `flutter/material.dart`; prefer Material's defaults. The workflows pin Flutter 3.50.4, as Low End.

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rainbow_round/app/palette.dart';
 import 'package:rainbow_round/app/rainbow_app.dart';
 import 'package:rainbow_round/app/settings.dart';
 import 'package:rainbow_round/app/settings_page.dart';
@@ -55,7 +54,7 @@ void main() {
       phone(tester, textScale: scale);
       await tester.pumpWidget(
         MaterialApp(
-          theme: RoundTheme.of(RoundPalettes.standard),
+          theme: RoundTheme.dark,
           locale: const Locale('it'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

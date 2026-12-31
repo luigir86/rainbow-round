@@ -27,12 +27,6 @@
       }
     }
   },
-  "look": "Look",
-  "palette": "Theme",
-  "paletteAnthracite": "Anthracite",
-  "paletteUltramarine": "Ultramarine",
-  "paletteAurora": "Aurora",
-  "paletteLagoon": "Lagoon",
   "about": "About Rainbow Round",
   "aboutText": "A circle of seven notes to play, listen to and repeat. Free and open source, with no account, no ads and no internet.",
   "stateReady": "Listen",

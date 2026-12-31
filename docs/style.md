@@ -16,18 +16,23 @@ Always dark, flat fills, no gradients. Each colour means one thing:
 | A wrong note | a red cross (`ColorScheme.error`) over its colour |
 | The ground and the disc | the palette's `ground`; blocks, borders and muted text are the ground mixed towards its `tint`, in Low End's amounts |
 
-### Themes
+### Palette
 
-A theme is five colours (`RoundPalette`, `lib/app/palette.dart`): ground, touch, active, tint and ink. The grown-up chooses one in the settings. All are dark, neutral or on the tones of blue, with nothing saturated but the notes, so that they do not tire the eyes. The notes are the same in every theme; `theme_test.dart` checks each of them on each ground.
+Neutral, so that the only colours on the screen are the notes. Five colours in one place, `RoundPalette.anthracite` in `lib/app/palette.dart`; to change the look, change them there (and the launch screens: `colors.xml`, `web/`).
 
-| Theme | Ground | Touch | Active |
-| --- | --- | --- | --- |
-| Anthracite (the first) | `#1F2022` | light grey `#BDC2C9` | `#ECEDEF` |
-| Ultramarine | `#10163A` | moon `#E5D7AE` | `#D3DCF8` |
-| Aurora | `#0B1A36` | soft green `#8FD3B2` | `#D5E7E6` |
-| Lagoon | `#061F29` | shell `#EBC3A9` | `#D3E8E5` |
+| Ground | Touch | Active | Tint | Text |
+| --- | --- | --- | --- | --- |
+| `#1F2022` | `#BDC2C9` | `#ECEDEF` | `#C4C8CE` | `#EFF0F2` |
 
-Android's launch screen and the page of the web version have the ground of the first.
+### Notes
+
+Pastels, with dark names: `NoteColors.rainbow` in `theme.dart`. A note under a finger goes most of the way to white, with a pale edge.
+
+| C | D | E | F | G | A | B |
+| --- | --- | --- | --- | --- | --- | --- |
+| coral `#FA9182` | butter `#F9E6A1` | mint `#85D9B2` | ice `#AEECF9` | periwinkle `#90AAEF` | lilac `#DAC2FE` | orchid `#E291D4` |
+
+They were picked in OKLCH, the lighter and the deeper taking turns. `theme_test.dart` checks the names (4.5 : 1), the ground (3 : 1) and the distance between neighbours, for normal and for colour-blind eyes.
 
 ## The circle
 

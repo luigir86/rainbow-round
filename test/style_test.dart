@@ -1,14 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rainbow_round/app/palette.dart';
 import 'package:rainbow_round/app/style.dart';
 import 'package:rainbow_round/app/theme.dart';
 
 void main() {
   test('no text in the theme is smaller than the style sheet allows', () {
     {
-      final t = RoundTheme.of(RoundPalettes.standard).textTheme;
+      final t = RoundTheme.dark.textTheme;
       for (final style in [
         t.displayMedium,
         t.headlineSmall,
