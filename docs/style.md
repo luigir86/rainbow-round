@@ -57,6 +57,10 @@ Google Sans Flex, the font of Material 3 Expressive, with its strokes and corner
 
 Groups of lines on raised blocks (`SectionGroup`), each line a name and a field that opens the menu (`MenuTile`, `showChoiceMenu`). A setting that has no effect in the mode chosen is not shown. With large text the field goes under its name.
 
+## Icon
+
+The circle of the app, small: the seven slices at rest round the light-grey cookie, on the ground (`tool/icon/icon.svg`). Android's adaptive icon has the ground behind and the drawing in front, inside the 66 dp every mask keeps, and a one-colour copy for themed icons. `python3 tool/icon/icon.py` draws it (the other ideas shown to Luigi are there too), `node tool/icon/render.js` makes the PNGs: the old Android sizes, the web, the Play Store.
+
 ## Motion
 
 None in the game. The rest is Material's own (the page of the settings, its menus) and the ring that fills round the gear while it is held.

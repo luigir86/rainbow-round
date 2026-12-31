@@ -2,4 +2,6 @@
 <resources>
     <!-- Same as the ground of RoundPalettes.standard in lib/app/palette.dart: the app is always dark, so opening it shows no flash before the first frame. -->
     <color name="launch_background">#1F2022</color>
+    <!-- The same ground behind the icon. -->
+    <color name="ic_launcher_background">#1F2022</color>
 </resources>
