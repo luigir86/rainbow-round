@@ -2,3 +2,6 @@ arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 nullable-getter: false
+# English first, as in Low End: a phone in a language the app lacks gets
+# English, not the first language in alphabetical order.
+preferred-supported-locales: [en]

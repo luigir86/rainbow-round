@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../app/style.dart';
 import '../app/theme.dart';
 import '../game/game_controller.dart';
 import '../game/notes.dart';
@@ -20,10 +21,10 @@ class SequenceDots extends StatelessWidget {
   final NoteLabels labels;
   final NoteLabels spokenLabels;
 
-  /// The size of a dot, and of the one to touch now.
-  static const dot = 36.0;
-  static const next = 50.0;
-  static const gap = 10.0;
+  /// The size of a dot, and of the place each one has, with room for the
+  /// ivory ring of the note to play now.
+  static const dot = 38.0;
+  static const place = 50.0;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +38,7 @@ class SequenceDots extends StatelessWidget {
       Phase.listen => game.shown,
       _ => sequence.length,
     };
+    final places = count == 0 && phase != Phase.listen ? 0 : sequence.length;
     final l10n = AppLocalizations.of(context);
     final spoken = [
       for (final n in sequence.take(count)) spokenLabels.nameOf(n),
@@ -46,37 +48,42 @@ class SequenceDots extends StatelessWidget {
       excludeSemantics: true,
       child: IgnorePointer(
         child: SizedBox(
-          height: next,
+          height: RoundShape.rowHeight,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (var i = 0; i < count; i++) ...[
-                  if (i > 0) const SizedBox(width: gap),
-                  if (missed && i == game.done)
-                    // The wrong note, in its place: its colour crossed out
-                    // in red, until the sequence is heard again.
-                    _Dot(
-                      color: colors.notes[game.wrong!],
-                      disc: colors.disc,
-                      name: null,
-                      filled: false,
-                      size: next,
-                      crossed: Theme.of(context).colorScheme.error,
-                    )
-                  else
-                    _Dot(
-                      color: colors.notes[sequence[i]],
-                      disc: colors.disc,
-                      name: labels.shownName(sequence[i]),
-                      // While the child repeats, the dots not yet played
-                      // are rings, and fill as they are played; the next
-                      // one is bigger.
-                      filled: !repeating || i < game.done,
-                      size: repeating && !missed && i == game.done ? next : dot,
-                    ),
-                ],
+                // Every note of the sequence has its place from the start,
+                // empty until it is heard, so that no dot ever moves.
+                for (var i = 0; i < places; i++)
+                  SizedBox.square(
+                    dimension: place,
+                    child: i >= count
+                        ? null
+                        : missed && i == game.done
+                        // The wrong note, in its place: its colour crossed
+                        // out in red, until the sequence is heard again.
+                        ? _Dot(
+                            color: colors.notes[game.wrong!],
+                            disc: colors.disc,
+                            name: null,
+                            filled: false,
+                            crossed: Theme.of(context).colorScheme.error,
+                          )
+                        : _Dot(
+                            color: colors.notes[sequence[i]],
+                            disc: colors.disc,
+                            name: labels.shownName(sequence[i]),
+                            // While the child repeats, the dots not yet
+                            // played are rings, and fill as they are played;
+                            // the one to play now is in an ivory ring.
+                            filled: !repeating || i < game.done,
+                            now: phase == Phase.yourTurn && i == game.done
+                                ? colors.activeFill
+                                : null,
+                          ),
+                  ),
               ],
             ),
           ),
@@ -92,7 +99,7 @@ class _Dot extends StatelessWidget {
     required this.disc,
     required this.name,
     required this.filled,
-    required this.size,
+    this.now,
     this.crossed,
   });
 
@@ -100,7 +107,9 @@ class _Dot extends StatelessWidget {
   final Color disc;
   final String? name;
   final bool filled;
-  final double size;
+
+  /// The colour of the ring round the note to play now, or null.
+  final Color? now;
 
   /// The colour of the cross over a wrong note, or null.
   final Color? crossed;
@@ -113,25 +122,41 @@ class _Dot extends StatelessWidget {
     );
     // No motion: a dot changes at once.
     return Container(
-      width: size,
-      height: size,
+      margin: const EdgeInsets.all(1),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: filled ? color : disc,
-        border: Border.all(color: color, width: 4),
+        border: now == null ? null : Border.all(color: now!, width: 3),
       ),
-      child: crossed != null
-          ? Icon(Icons.close_rounded, color: crossed, size: size * 0.9)
-          : name == null
-          ? null
-          : FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Text(name!, style: style),
+      child: Container(
+        width: SequenceDots.dot,
+        height: SequenceDots.dot,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: filled ? color : disc,
+          border: Border.all(color: color, width: 4),
+        ),
+        child: crossed != null
+            ? OverflowBox(
+                maxWidth: SequenceDots.place,
+                maxHeight: SequenceDots.place,
+                child: Icon(
+                  Icons.close_rounded,
+                  color: crossed,
+                  size: SequenceDots.place,
+                ),
+              )
+            : name == null
+            ? null
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Text(name!, style: style),
+                ),
               ),
-            ),
+      ),
     );
   }
 }

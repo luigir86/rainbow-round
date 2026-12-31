@@ -7,17 +7,26 @@
     "description": "Screen-reader label of the gear, which opens only when held, so that a child does not open it by chance."
   },
   "game": "Game",
+  "gameMode": "Mode",
   "gameSequence": "Listen and repeat",
   "gameFree": "Free play",
-  "labels": "On the slices",
+  "labels": "Note names",
   "labelsNone": "Colours",
   "labelsSolfege": "Do Re Mi",
   "labelsLetters": "C D E",
   "activeSlices": "Notes on",
-  "activeSlicesHint": "From the C up; the others stay dark and silent.",
+  "activeSlicesHint": "From the C up; the others stay off and silent.",
   "startLength": "First sequence",
   "longest": "Longest sequence",
-  "notesHint": "Notes. When the longest sequence is repeated, the game is celebrated and ends.",
+  "longestHint": "Once it is repeated, the game is celebrated and ends.",
+  "noteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@noteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "about": "About Rainbow Round",
   "aboutText": "A circle of seven notes to play, listen to and repeat. Free and open source, with no account, no ads and no internet.",
   "stateReady": "Listen",
@@ -37,6 +46,7 @@
   },
   "sequenceEmpty": "No sequence yet",
   "instrument": "Instrument",
+  "instrumentShape": "Shape",
   "instrumentCircle": "Circle",
   "instrumentXylophone": "Xylophone",
   "licences": "Licences",

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../game/game_controller.dart';
 import '../game/notes.dart';
@@ -16,6 +16,12 @@ class RoundScreen extends StatelessWidget {
 
   final GameController game;
   final AppSettings settings;
+
+  /// The largest circle, on tablets: that of Low End.
+  static const _largest = 420.0;
+
+  /// Between the instrument and the dots.
+  static const _gap = 24.0;
 
   @override
   Widget build(BuildContext context) {
@@ -49,31 +55,49 @@ class RoundScreen extends StatelessWidget {
             final landscape =
                 MediaQuery.sizeOf(context).width >
                 MediaQuery.sizeOf(context).height;
+            // Seven bars side by side need nearly the whole width of a narrow
+            // phone to be as wide as a finger.
+            final side = xylophone && !landscape ? 8.0 : 16.0;
             return Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    side,
+                    landscape ? 16 : 56,
+                    side,
+                    16,
+                  ),
                   // The circle has the dots beside it when the phone lies
                   // down; the xylophone, as wide as the screen, always has
                   // them under it.
-                  child: landscape && !xylophone
-                      ? Row(
-                          children: [
-                            Expanded(child: Center(child: instrument)),
-                            const SizedBox(width: 24),
-                            Expanded(child: Center(child: dots)),
-                          ],
+                  child: xylophone
+                      ? Padding(
+                          padding: EdgeInsets.only(top: landscape ? 40 : 0),
+                          child: Column(
+                            children: [
+                              Expanded(child: instrument),
+                              SizedBox(height: landscape ? 0 : _gap),
+                              dots,
+                            ],
+                          ),
                         )
-                      : Column(
+                      : Flex(
+                          direction: landscape
+                              ? Axis.horizontal
+                              : Axis.vertical,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Expanded(
-                              child: xylophone
-                                  ? instrument
-                                  : Center(child: instrument),
+                            Flexible(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: _largest,
+                                  maxHeight: _largest,
+                                ),
+                                child: instrument,
+                              ),
                             ),
-                            SizedBox(height: landscape ? 12 : 24),
-                            dots,
-                            SizedBox(height: landscape ? 0 : 24),
+                            const SizedBox.square(dimension: _gap),
+                            if (landscape) Expanded(child: dots) else dots,
                           ],
                         ),
                 ),

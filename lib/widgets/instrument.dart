@@ -1,9 +1,13 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
+import 'package:material_ui/material_ui.dart';
+
+import '../app/style.dart';
 import '../app/theme.dart';
 import '../game/game_controller.dart';
 import '../game/notes.dart';
 import '../l10n/app_localizations.dart';
+import 'dial.dart';
 
 /// What the instrument on the screen shares, whatever its shape (the
 /// circle or the xylophone): the game it plays and how notes are named.
@@ -29,9 +33,13 @@ abstract class InstrumentView extends StatefulWidget {
 /// the circle, the button over the xylophone.
 typedef PhaseLook = ({IconData? icon, String label, bool startable});
 
+/// How a note is drawn now: its fill, its edge, and the ink of its
+/// name, null when the name is not written.
+typedef NoteLook = ({Color fill, Color edge, double edgeWidth, Color? ink});
+
 /// The behaviour every shape shares: a note under each finger, the
-/// middle that plays the sequence, the grey of a circle that cannot be
-/// played. Nothing moves by itself.
+/// middle that plays the sequence, the bare edges of an instrument that
+/// cannot be played. Nothing moves by itself.
 abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
   /// The note under each finger.
   final _fingers = <int, int>{};
@@ -106,19 +114,19 @@ abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
     return (icon: icon, label: label, startable: widget.game.middleStarts);
   }
 
-  /// The colour of the middle: bronze when it can be touched or at the
-  /// celebration, the dark of the disc otherwise.
+  /// The colour of the middle: bronze when it can be touched, ivory for the
+  /// star at the end, the disc itself otherwise.
   Color middleColor(BuildContext context) {
-    final game = widget.game;
-    final lit = game.middleStarts || game.phase == Phase.success;
-    return lit
-        ? Theme.of(context).colorScheme.primary
-        : RoundColors.of(context).disc;
+    final colors = RoundColors.of(context);
+    if (widget.game.middleStarts) return colors.pressFill;
+    if (widget.game.phase == Phase.success) return colors.activeFill;
+    return colors.disc;
   }
 
-  /// The icon of the state, dark on the bronze of the middle.
+  /// The icon of the state, dark on the bronze or the ivory of the middle.
   Widget stateIcon(BuildContext context, double size) {
     final look = this.look(context);
+    final colors = RoundColors.of(context);
     return Semantics(
       button: look.startable,
       label: look.label,
@@ -129,19 +137,85 @@ abstract class InstrumentViewState<T extends InstrumentView> extends State<T> {
           : Icon(
               look.icon,
               size: size,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: look.startable ? colors.onPressFill : colors.onActiveFill,
             ),
     );
   }
 
-  /// The colour of note [i] now. While the circle cannot be played it is
-  /// grey, and the note that sounds has its own colour; while it can, the
-  /// notes have their colours and the one touched lights up.
-  Color noteColor(int i, RoundColors colors) {
+  /// How note [i] is drawn now. While the instrument cannot be played it is
+  /// only its edge, as what is off in Low End, and the note that sounds is
+  /// filled with its colour; while it can, the notes have their colours and
+  /// the one touched lights up. Its size never changes.
+  NoteLook noteLook(int i, RoundColors colors) {
     final game = widget.game;
-    if (!game.isActive(i)) return colors.sliceOff;
+    const width = DialGeometry.edgeWidth;
+    if (!game.isActive(i)) {
+      return (
+        fill: colors.disc,
+        edge: colors.edgeOff,
+        edgeWidth: width,
+        ink: null,
+      );
+    }
     final lit = game.lit.contains(i);
-    if (game.playable) return lit ? colors.lit(i) : colors.notes[i];
-    return lit ? colors.notes[i] : colors.asleep(i);
+    if (!lit && !game.playable) {
+      return (
+        fill: colors.disc,
+        edge: colors.edge,
+        edgeWidth: width,
+        ink: colors.asleepInk,
+      );
+    }
+    final touched = lit && game.playable;
+    final fill = touched ? colors.lit(i) : colors.notes[i];
+    return (
+      fill: fill,
+      edge: touched ? colors.activeFill : fill,
+      edgeWidth: touched ? touchedEdge : width,
+      ink: RoundColors.inkOn(fill),
+    );
+  }
+
+  /// The ivory edge of the note under a finger.
+  static const touchedEdge = 4.0;
+}
+
+/// Writes the names of the notes, each in the middle of its own at [at], in
+/// one size: when the widest does not fit [room] they all shrink, never past
+/// the smallest size of the app.
+void paintNoteNames(
+  Canvas canvas, {
+  required List<String?> names,
+  required Offset Function(int note) at,
+  required double room,
+  required TextStyle style,
+  required List<Color?> inks,
+  required TextScaler scaler,
+}) {
+  TextPainter painterOf(String name, TextStyle style, TextScaler scaler) =>
+      TextPainter(
+        text: TextSpan(text: name, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+  var widest = 0.0;
+  for (final name in names.nonNulls) {
+    final painter = painterOf(name, style, scaler);
+    widest = math.max(widest, painter.width);
+    painter.dispose();
+  }
+  final fitted = widest <= room
+      ? scaler
+      : TextScaler.linear(
+          scaler.scale(1) *
+              math.max(room / widest, RoundType.small / RoundType.headline),
+        );
+  for (final (i, name) in names.indexed) {
+    final ink = inks[i];
+    if (name == null || ink == null) continue;
+    final painter = painterOf(name, style.copyWith(color: ink), fitted);
+    painter
+      ..paint(canvas, at(i) - Offset(painter.width / 2, painter.height / 2))
+      ..dispose();
   }
 }

@@ -1,13 +1,24 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app/rainbow_app.dart';
 import 'app/settings.dart';
+import 'app/theme.dart';
 import 'audio/note_player.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    // In a web page Flutter shows the screen to a screen reader only when
+    // asked.
+    SemanticsBinding.instance.ensureSemantics();
+  } else {
+    // From edge to edge on every Android, as Android 15 and later always are.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setSystemUIOverlayStyle(RoundTheme.systemBars);
+  }
   AppSettings settings;
   try {
     settings = await AppSettings.load();

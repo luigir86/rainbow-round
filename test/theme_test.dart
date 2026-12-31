@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rainbow_round/app/theme.dart';
 
 double contrast(Color a, Color b) {
@@ -45,13 +45,18 @@ void main() {
     }
   });
 
-  test('a grey slice is plainly darker than its own colour', () {
-    for (var i = 0; i < 7; i++) {
-      expect(
-        contrast(colors.notes[i], colors.asleep(i)),
-        greaterThanOrEqualTo(1.5),
-        reason: 'slice $i',
-      );
+  test('what cannot be played is seen, and its name read, on the disc', () {
+    expect(contrast(colors.edge, colors.disc), greaterThanOrEqualTo(3));
+    expect(contrast(colors.asleepInk, colors.disc), greaterThanOrEqualTo(4.5));
+  });
+
+  test('bronze and ivory, and what is written on them', () {
+    for (final (fill, ink) in [
+      (colors.pressFill, colors.onPressFill),
+      (colors.activeFill, colors.onActiveFill),
+    ]) {
+      expect(contrast(fill, colors.disc), greaterThanOrEqualTo(3));
+      expect(contrast(fill, ink), greaterThanOrEqualTo(4.5));
     }
   });
 }

@@ -8,7 +8,7 @@ import '../audio/note_player.dart';
 
 /// Where the game is. Only in [yourTurn] (and in free play) can the
 /// circle be played, and only then does it have its colours: in every
-/// other phase it is grey and touches do nothing.
+/// other phase it is only bare edges and touches do nothing.
 enum Phase {
   /// Free play: every touch plays its note.
   free,
@@ -76,7 +76,7 @@ class GameController extends ChangeNotifier {
   static const lockout = Duration(milliseconds: 1000);
 
   /// From the last right note to the next, longer sequence: the circle
-  /// turns grey at once and stays silent for this long.
+  /// empties at once and stays silent for this long.
   static const betweenRounds = Duration(milliseconds: 1200);
 
   /// How long the star and the lit circle stay at the end of the game.
@@ -301,7 +301,7 @@ class GameController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    // Right to the end: the circle is grey again at once, with no reward
+    // Right to the end: the circle is empty again at once, with no reward
     // in between; the celebration is kept for the end of the game.
     if (_sequence.length >= settings.longest) {
       _success();
@@ -315,7 +315,7 @@ class GameController extends ChangeNotifier {
 
   void _mistake(int note) {
     // Silent: the wrong note makes no sound, the dot is crossed out and
-    // the circle turns grey.
+    // the circle empties.
     _cancelTimers();
     _phase = Phase.oops;
     _held.clear();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The gear of the settings, which opens only when held for [hold], so
 /// that a child playing does not open it by chance. A ring fills round it
@@ -66,7 +66,7 @@ class _HoldGearState extends State<HoldGear>
                   ),
                 ),
               ),
-              Icon(Icons.settings_rounded, color: scheme.outline, size: 28),
+              Icon(Icons.settings_outlined, color: scheme.outline, size: 24),
             ],
           ),
         ),

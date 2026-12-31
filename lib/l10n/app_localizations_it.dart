@@ -22,13 +22,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get game => 'Gioco';
 
   @override
+  String get gameMode => 'Modalità';
+
+  @override
   String get gameSequence => 'Ascolta e ripeti';
 
   @override
   String get gameFree => 'Gioco libero';
 
   @override
-  String get labels => 'Sugli spicchi';
+  String get labels => 'Nomi delle note';
 
   @override
   String get labelsNone => 'Colori';
@@ -53,8 +56,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get longest => 'Sequenza più lunga';
 
   @override
-  String get notesHint =>
-      'Note. Ripetuta la sequenza più lunga, si festeggia e il gioco finisce.';
+  String get longestHint =>
+      'Quando il bambino la ripete, si festeggia e il gioco finisce.';
+
+  @override
+  String noteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count note',
+      one: '1 nota',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get about => 'Informazioni su Rainbow Round';
@@ -94,6 +108,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get instrument => 'Strumento';
+
+  @override
+  String get instrumentShape => 'Forma';
 
   @override
   String get instrumentCircle => 'Cerchio';

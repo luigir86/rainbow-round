@@ -1,31 +1,28 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../app/style.dart';
 import '../app/theme.dart';
 import '../game/game_controller.dart';
 import '../game/notes.dart';
+import 'dial.dart';
 import 'instrument.dart';
 
-/// The proportions of the circle, as fractions of its radius.
+/// Where the parts of the circle are: the ring and the middle of Low End's
+/// dial ([DialGeometry]), as fractions of the radius.
 abstract final class CircleGeometry {
   /// The hub in the middle, which shows the state and starts a game.
-  static const hub = 0.34;
+  static const hub = DialGeometry.hubFraction;
 
-  /// Where the slices begin and end.
-  static const sliceInner = 0.38;
-  static const sliceOuter = 0.93;
+  /// The bronze of the hub stops a little before the slices.
+  static const hubFill = 0.46;
 
-  /// A lit slice grows out to the edge.
-  static const sliceLit = 1.0;
+  /// The corners of the slices, in dp: those of the metronome's beats.
+  static const corner = 9.0;
 
-  /// The gap between two slices, in radians at each side.
-  static const gap = 0.025;
-
-  /// Where the name of a note is written.
-  static const label = 0.67;
+  /// Where the name of a note is written: the middle of the ring.
+  static const label = 0.76;
 
   /// The angle, in radians from three o'clock, of the middle of slice
   /// [note] of [count]: the low C at the top, then clockwise.
@@ -39,7 +36,7 @@ abstract final class CircleGeometry {
     final v = point - size.center(Offset.zero);
     final d = v.distance / radius;
     if (d <= hub) return -1;
-    if (d < sliceInner - 0.02 || d > sliceLit) return null;
+    if (d > 1) return null;
     // From the top, clockwise, half a slice back so the low C's slice
     // is centred on the top.
     final step = 2 * math.pi / count;
@@ -87,9 +84,9 @@ class _RainbowCircleState extends InstrumentViewState<RainbowCircle> {
                 RepaintBoundary(
                   child: CustomPaint(
                     painter: _CirclePainter(
-                      fills: [
+                      looks: [
                         for (var i = 0; i < game.noteCount; i++)
-                          noteColor(i, colors),
+                          noteLook(i, colors),
                       ],
                       middle: middleColor(context),
                       text: Theme.of(context).textTheme.headlineSmall!
@@ -104,7 +101,7 @@ class _RainbowCircleState extends InstrumentViewState<RainbowCircle> {
                   ),
                 ),
                 Center(
-                  child: stateIcon(context, radius * CircleGeometry.hub * 1.1),
+                  child: stateIcon(context, radius * CircleGeometry.hubFill),
                 ),
               ],
             ),
@@ -117,7 +114,7 @@ class _RainbowCircleState extends InstrumentViewState<RainbowCircle> {
 
 class _CirclePainter extends CustomPainter {
   _CirclePainter({
-    required this.fills,
+    required this.looks,
     required this.middle,
     required this.text,
     required this.textScaler,
@@ -128,8 +125,8 @@ class _CirclePainter extends CustomPainter {
     required this.spokenLabels,
   });
 
-  /// The colour of each slice now.
-  final List<Color> fills;
+  /// How each slice is drawn now.
+  final List<NoteLook> looks;
 
   /// The colour of the hub now.
   final Color middle;
@@ -143,69 +140,43 @@ class _CirclePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.shortestSide / 2;
-    final paint = Paint()..isAntiAlias = true;
-    final half = math.pi / count - CircleGeometry.gap;
-
+    final dial = DialGeometry(size);
+    final step = 2 * math.pi / count;
     for (var i = 0; i < count; i++) {
-      final active = game.isActive(i);
-      final on = active && game.lit.contains(i);
-      final outer = on ? CircleGeometry.sliceLit : CircleGeometry.sliceOuter;
-      final mid = CircleGeometry.angleOf(i, count);
-      final path = Path()
-        ..arcTo(
-          Rect.fromCircle(center: center, radius: radius * outer),
-          mid - half,
-          half * 2,
-          true,
-        )
-        ..arcTo(
-          Rect.fromCircle(
-            center: center,
-            radius: radius * CircleGeometry.sliceInner,
-          ),
-          mid + half,
-          -half * 2,
-          false,
-        )
-        ..close();
-      paint.color = fills[i];
-      canvas.drawPath(path, paint);
-
-      final name = labels.shownName(i);
-      if (active && name != null) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: name,
-            style: text.copyWith(color: RoundColors.inkOn(fills[i])),
-          ),
-          textDirection: TextDirection.ltr,
-          textScaler: textScaler,
-        )..layout();
-        // A name that would not fit the slice shrinks, never past the
-        // smallest size of the app.
-        final room = radius * 0.34;
-        if (painter.width > room) {
-          final scale = math.max(room / painter.width, RoundType.small / 24);
-          painter.textScaler = TextScaler.linear(textScaler.scale(1) * scale);
-          painter.layout();
-        }
-        final at =
-            center +
-            Offset(math.cos(mid), math.sin(mid)) *
-                radius *
-                CircleGeometry.label;
-        painter.paint(
-          canvas,
-          at - Offset(painter.width / 2, painter.height / 2),
-        );
-      }
+      final look = looks[i];
+      // A wide edge stays inside the slice, so that it never grows.
+      final inset = (look.edgeWidth - DialGeometry.edgeWidth) / 2;
+      dial.paintSegment(
+        canvas,
+        startAngle: step * (i - 0.5) + DialGeometry.gap / 2,
+        sweep: step - DialGeometry.gap,
+        color: look.fill,
+        corner: CircleGeometry.corner,
+      );
+      dial.paintSegment(
+        canvas,
+        startAngle:
+            step * (i - 0.5) + DialGeometry.gap / 2 + inset / dial.ringOuter,
+        sweep: step - DialGeometry.gap - 2 * inset / dial.ringOuter,
+        inner: dial.ringInner + inset,
+        outer: dial.ringOuter - inset,
+        color: look.edge,
+        stroke: look.edgeWidth,
+        corner: CircleGeometry.corner,
+      );
     }
-
+    paintNoteNames(
+      canvas,
+      names: [for (var i = 0; i < count; i++) labels.shownName(i)],
+      at: (i) => dial.ringPoint(step * i),
+      room: dial.radius * 0.4,
+      style: text,
+      inks: [for (final look in looks) look.ink],
+      scaler: textScaler,
+    );
     canvas.drawCircle(
-      center,
-      radius * CircleGeometry.hub,
+      dial.center,
+      dial.radius * CircleGeometry.hubFill,
       Paint()..color = middle,
     );
   }

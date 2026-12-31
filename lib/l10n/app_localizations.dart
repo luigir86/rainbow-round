@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -122,6 +119,12 @@ abstract class AppLocalizations {
   /// **'Game'**
   String get game;
 
+  /// No description provided for @gameMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get gameMode;
+
   /// No description provided for @gameSequence.
   ///
   /// In en, this message translates to:
@@ -137,7 +140,7 @@ abstract class AppLocalizations {
   /// No description provided for @labels.
   ///
   /// In en, this message translates to:
-  /// **'On the slices'**
+  /// **'Note names'**
   String get labels;
 
   /// No description provided for @labelsNone.
@@ -167,7 +170,7 @@ abstract class AppLocalizations {
   /// No description provided for @activeSlicesHint.
   ///
   /// In en, this message translates to:
-  /// **'From the C up; the others stay dark and silent.'**
+  /// **'From the C up; the others stay off and silent.'**
   String get activeSlicesHint;
 
   /// No description provided for @startLength.
@@ -182,11 +185,17 @@ abstract class AppLocalizations {
   /// **'Longest sequence'**
   String get longest;
 
-  /// No description provided for @notesHint.
+  /// No description provided for @longestHint.
   ///
   /// In en, this message translates to:
-  /// **'Notes. When the longest sequence is repeated, the game is celebrated and ends.'**
-  String get notesHint;
+  /// **'Once it is repeated, the game is celebrated and ends.'**
+  String get longestHint;
+
+  /// No description provided for @noteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 note} other{{count} notes}}'**
+  String noteCount(int count);
 
   /// No description provided for @about.
   ///
@@ -259,6 +268,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instrument'**
   String get instrument;
+
+  /// No description provided for @instrumentShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get instrumentShape;
 
   /// No description provided for @instrumentCircle.
   ///

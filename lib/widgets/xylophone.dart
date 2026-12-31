@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app/style.dart';
 import '../app/theme.dart';
@@ -29,18 +29,18 @@ class XylophoneGeometry {
   /// Where the bars begin, under the strip.
   late final double top = strip + 16;
 
-  late final double gap = math.max(4.0, size.width * 0.015);
+  late final double gap = math.max(4.0, size.width * 0.012);
   late final double barWidth = (size.width - gap * (count - 1)) / count;
 
   /// The longest bar (the low C) fills the height; each one after is a
   /// little shorter, down to 70 % for the last, as on a real xylophone.
   static const shortest = 0.7;
 
-  /// Bar [i], [grow] times longer than at rest, centred on its column.
-  Rect bar(int i, {double grow = 1}) {
+  /// Bar [i], centred on its column.
+  Rect bar(int i) {
     final room = size.height - top;
     final f = count < 2 ? 1.0 : 1 - (1 - shortest) * i / (count - 1);
-    final h = room * f * grow;
+    final h = room * f;
     final x = i * (barWidth + gap);
     return Rect.fromLTWH(x, top + (room - h) / 2, barWidth, h);
   }
@@ -92,9 +92,9 @@ class _XylophoneState extends InstrumentViewState<Xylophone> {
                 child: CustomPaint(
                   painter: _XylophonePainter(
                     geometry: geometry,
-                    fills: [
+                    looks: [
                       for (var i = 0; i < game.noteCount; i++)
-                        noteColor(i, colors),
+                        noteLook(i, colors),
                     ],
                     middle: middleColor(context),
                     text: Theme.of(context).textTheme.headlineSmall!
@@ -124,7 +124,7 @@ class _XylophoneState extends InstrumentViewState<Xylophone> {
 class _XylophonePainter extends CustomPainter {
   _XylophonePainter({
     required this.geometry,
-    required this.fills,
+    required this.looks,
     required this.middle,
     required this.text,
     required this.textScaler,
@@ -135,7 +135,9 @@ class _XylophonePainter extends CustomPainter {
   });
 
   final XylophoneGeometry geometry;
-  final List<Color> fills;
+
+  /// How each bar is drawn now.
+  final List<NoteLook> looks;
 
   /// The colour of the button of the state now.
   final Color middle;
@@ -160,39 +162,34 @@ class _XylophonePainter extends CustomPainter {
     canvas.drawRRect(button, Paint()..color = middle);
 
     for (var i = 0; i < geometry.count; i++) {
-      final active = game.isActive(i);
-      final on = active && game.lit.contains(i);
-      final rect = geometry.bar(i, grow: on ? 1.04 : 1);
-      final bar = RRect.fromRectAndRadius(rect, radius);
-      canvas.drawRRect(bar, Paint()..color = fills[i]);
-
-      final name = labels.shownName(i);
-      if (active && name != null) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: name,
-            style: text.copyWith(color: RoundColors.inkOn(fills[i])),
-          ),
-          textDirection: TextDirection.ltr,
-          textScaler: textScaler,
-        )..layout();
-        // A name that would not fit the bar shrinks, never past the
-        // smallest size of the app.
-        final room = geometry.barWidth * 0.7;
-        if (painter.width > room) {
-          final scale = math.max(room / painter.width, RoundType.small / 24);
-          painter.textScaler = TextScaler.linear(textScaler.scale(1) * scale);
-          painter.layout();
-        }
-        painter.paint(
-          canvas,
-          Offset(
-            rect.center.dx - painter.width / 2,
-            rect.bottom - rect.height * 0.2 - painter.height / 2,
-          ),
+      final look = looks[i];
+      final rect = geometry.bar(i);
+      canvas
+        ..drawRRect(
+          RRect.fromRectAndRadius(rect, radius),
+          Paint()..color = look.fill,
+        )
+        ..drawRRect(
+          // The edge stays inside the bar, so that it never grows.
+          RRect.fromRectAndRadius(rect.deflate(look.edgeWidth / 2), radius),
+          Paint()
+            ..color = look.edge
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = look.edgeWidth,
         );
-      }
     }
+    paintNoteNames(
+      canvas,
+      names: [for (var i = 0; i < geometry.count; i++) labels.shownName(i)],
+      at: (i) {
+        final rect = geometry.bar(i);
+        return Offset(rect.center.dx, rect.bottom - rect.height * 0.2);
+      },
+      room: geometry.barWidth * 0.8,
+      style: text,
+      inks: [for (final look in looks) look.ink],
+      scaler: textScaler,
+    );
   }
 
   @override
@@ -202,7 +199,9 @@ class _XylophonePainter extends CustomPainter {
           if (game.isActive(i))
             CustomPainterSemantics(
               key: ValueKey('bar$i'),
-              rect: geometry.bar(i),
+              // With the gap beside it, which plays it too: as wide as a
+              // finger on a narrow phone.
+              rect: geometry.bar(i).inflate(geometry.gap / 2),
               properties: SemanticsProperties(
                 label: spokenLabels.nameOf(i),
                 textDirection: TextDirection.ltr,

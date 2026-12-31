@@ -4,9 +4,9 @@
 // The images land in test_screenshots/goldens/ (not committed).
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rainbow_round/app/rainbow_app.dart';
 import 'package:rainbow_round/app/settings.dart';
 import 'package:rainbow_round/audio/note_player.dart';
@@ -163,7 +163,7 @@ void main() {
     'settings',
     (tester) => shoot(tester, '8_settings', (_) async {
       final g = await tester.startGesture(
-        tester.getCenter(find.byIcon(Icons.settings_rounded)),
+        tester.getCenter(find.byIcon(Icons.settings_outlined)),
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));

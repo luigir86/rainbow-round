@@ -21,6 +21,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # The same as Low End.
+          flutter-version: 3.50.4
           cache: true
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
