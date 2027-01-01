@@ -23,7 +23,7 @@ enum Phase {
   /// The child repeats the sequence.
   yourTurn,
 
-  /// A wrong note, crossed out in the tiles: for a moment nothing answers.
+  /// A wrong note, crossed out on the staff: for a moment nothing answers.
   oops,
 
   /// After a mistake, waiting for the middle to be touched, which plays
@@ -135,7 +135,7 @@ class GameController extends ChangeNotifier {
   Song? get song => _song;
 
   /// How many notes each beat of [sequence] has, in order: one, or two
-  /// that share a tile. Notes picked at random have a beat each.
+  /// that are drawn together. Notes picked at random have a beat each.
   List<int> get beats => List.unmodifiable(_beats);
 
   /// The most beats a sequence of this game will have: room is kept for
@@ -143,7 +143,7 @@ class GameController extends ChangeNotifier {
   int get longestBeats => _song?.beats.length ?? settings.longest;
 
   /// How many notes of the sequence have been heard so far in this
-  /// listening: their tiles are shown.
+  /// listening: their notes are shown.
   int get shown => _shown;
 
   /// How many notes the child has repeated right so far. After a mistake,

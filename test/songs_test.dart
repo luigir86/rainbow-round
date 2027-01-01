@@ -19,7 +19,7 @@ void main() {
             expect(n.length, greaterThan(0));
           }
         }
-        // Three lines of five tiles at most.
+        // Two lines of the staff.
         expect(beats.length, lessThanOrEqualTo(15));
       });
     }

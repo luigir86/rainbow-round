@@ -32,6 +32,7 @@ void main() {
       for (final weight in ['Regular', 'Medium', 'Bold'])
         'assets/fonts/GoogleSansFlexRounded-$weight.ttf',
     ]);
+    await loadFont('Leland', ['assets/fonts/Leland.otf']);
     final sdk = File(Platform.resolvedExecutable)
         .parent
         .parent

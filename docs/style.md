@@ -47,7 +47,7 @@ A ring from 0.54 to 0.98 of the radius, at most 420 dp wide. The slices are fill
 
 ## The sequence
 
-Rounded tiles of 60 dp (corners of 16) with the name of the note in `titleLarge` (22), four on a line, at most two lines (Luigi: small dots were hard to read). Under a xylophone lying down, eight on one line. A short sequence is centred; a longer one goes on under its first note. Every tile has its place from the start, and the second line its room, so that nothing moves when the sequence grows. Filled when heard or played, only its edge while it is still to play, in a pale ring when it is the one to play now.
+A staff in the treble clef (Luigi, 1/1: the half tiles did not work), engraved with MuseScore's Leland font (SMuFL, `assets/fonts/Leland.otf`), a space of 12 dp (`RoundShape.staffSpace`, down to 9 on a narrow phone so that a song keeps to two lines). Lines, clef, stems, beams and bar lines in `onSurfaceVariant`; each head in the colour of its note, a half or a whole note with a line round that colour; the name under the staff in `titleSmall` bold, in the note's colour. Random notes are quarter notes with no time signature; a song has its own, its bar lines and a final double bar. Every note has its place from the start and the lines their room, so that nothing moves when the sequence grows. The note to play now is in a pale ring; a wrong one is crossed in red.
 
 ## Type
 

@@ -15,35 +15,47 @@ class SongNote {
 ///
 /// A song grows one beat at a time. A beat with two notes in it (two
 /// eighths, or a dotted note and the short one after it) comes in whole:
-/// both notes are heard and added at once, and each has half a tile.
+/// both notes are heard and added at once.
 enum Song {
-  alleMeineEntchen('C4 D4 E4 F4 G8 G8 A4 A4 A4 A4 G16'),
-  fraMartino('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G8'),
-  auClairDeLaLune('C4 C4 C4 D4 E8 D8 C4 E4 D4 D4 C16'),
-  // In 6/8: a beat is three eighths.
-  rowYourBoat('C6 C6 C4+D2 E6 E4+D2 E4+F2 G12'),
-  jingleBells('E4 E4 E8 E4 E4 E8 E4 G4 C6+D2 E16'),
-  maryHadALittleLamb('E4 D4 C4 D4 E4 E4 E8 D4 D4 D8 E4 G4 G8'),
-  twinkle('C4 C4 G4 G4 A4 A4 G8 F4 F4 E4 E4 D4 D4 C8'),
-  oldMacDonald('C4 C4 C4 G4 A4 A4 G8 E4 E4 D4 D4 C16'),
-  // In 3/4, from the "happy" before the first bar.
-  happyBirthday('C3+C1 D4 C4 F4 E8 C3+C1 D4 C4 G4 F8'),
-  odeToJoy('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D6+C2 C8');
+  alleMeineEntchen(4, 4, 'C4 D4 E4 F4 | G8 G8 | A4 A4 A4 A4 | G16'),
+  fraMartino(4, 4, 'C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G8'),
+  auClairDeLaLune(4, 4, 'C4 C4 C4 D4 | E8 D8 | C4 E4 D4 D4 | C16'),
+  rowYourBoat(6, 8, 'C6 C6 | C4+D2 E6 | E4+D2 E4+F2 | G12'),
+  jingleBells(4, 4, 'E4 E4 E8 | E4 E4 E8 | E4 G4 C6+D2 | E16'),
+  maryHadALittleLamb(4, 4, 'E4 D4 C4 D4 | E4 E4 E8 | D4 D4 D8 | E4 G4 G8'),
+  twinkle(4, 4, 'C4 C4 G4 G4 | A4 A4 G8 | F4 F4 E4 E4 | D4 D4 C8'),
+  oldMacDonald(4, 4, 'C4 C4 C4 G4 | A4 A4 G8 | E4 E4 D4 D4 | C16'),
+  // From the "happy" before the first bar.
+  happyBirthday(3, 4, 'C3+C1 | D4 C4 F4 | E8 C3+C1 | D4 C4 G4 | F8'),
+  odeToJoy(4, 4, 'E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D6+C2 C8');
 
-  const Song(this.score);
+  const Song(this.beatsInBar, this.beatUnit, this.score);
 
-  /// The tune, written by beat: a note is its letter and its length in
-  /// sixteenths; two notes in one beat are joined by a +.
+  /// The time signature, as written at the start of the staff.
+  final int beatsInBar;
+  final int beatUnit;
+
+  /// The tune, written by bar (|) and by beat: a note is its letter and its
+  /// length in sixteenths; two notes in one beat are joined by a +.
   final String score;
 
-  /// The beats, each with one note or two.
-  List<List<SongNote>> get beats => [
-    for (final beat in score.split(' '))
+  /// The bars, each a list of beats, each with one note or two.
+  List<List<List<SongNote>>> get bars => [
+    for (final bar in score.split('|'))
       [
-        for (final n in beat.split('+'))
-          SongNote(_letters.indexOf(n[0]), int.parse(n.substring(1))),
+        for (final beat in bar.trim().split(' '))
+          [
+            for (final n in beat.split('+'))
+              SongNote(_letters.indexOf(n[0]), int.parse(n.substring(1))),
+          ],
       ],
   ];
+
+  /// The beats, in order, each with one note or two.
+  List<List<SongNote>> get beats => [for (final bar in bars) ...bar];
+
+  /// The notes, in order.
+  List<SongNote> get notes => [for (final beat in beats) ...beat];
 
   static const _letters = 'CDEFGAB';
 }

@@ -31,6 +31,9 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'Google Sans Flex',
     ], await rootBundle.loadString('assets/fonts/OFL-GoogleSansFlex.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Leland',
+    ], await rootBundle.loadString('assets/fonts/OFL-Leland.txt'));
     yield const LicenseEntryWithLineBreaks(
       ['Salamander Grand Piano V3'],
       'Piano recordings by Alexander Holm, released into the public domain '

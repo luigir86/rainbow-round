@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rainbow_round/app/rainbow_app.dart';
@@ -11,7 +9,7 @@ import 'package:rainbow_round/game/game_controller.dart';
 import 'package:rainbow_round/game/notes.dart';
 import 'package:rainbow_round/l10n/app_localizations.dart';
 import 'package:rainbow_round/widgets/rainbow_circle.dart';
-import 'package:rainbow_round/widgets/sequence_tiles.dart';
+import 'package:rainbow_round/widgets/sequence_staff.dart';
 import 'package:rainbow_round/widgets/xylophone.dart';
 
 void main() {
@@ -152,46 +150,21 @@ void main() {
     expect(longer, hasLength(3));
     await tester.tapAt(sliceAt(tester, (longer.first + 1) % 7));
     await tester.pump();
-    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    // The wrong note is crossed out on the staff.
+    GameController game() =>
+        tester.widget<SequenceStaff>(find.byType(SequenceStaff)).game;
+    expect(game().wrong, isNotNull);
     await tester.pump(GameController.lockout);
     expect(find.byIcon(Icons.hearing_rounded), findsOneWidget);
     await tester.tapAt(circle.center);
     await tester.pump();
-    expect(find.byIcon(Icons.close_rounded), findsNothing);
+    expect(game().phase, Phase.listen);
     await tester.pump(const Duration(seconds: 4));
     expect(player.played.skip(7), longer);
   });
 
-  testWidgets('no tile of the sequence moves while it is heard and repeated', (
-    tester,
-  ) async {
-    final settings = AppSettings()..startLength = 4;
-    final player = await pumpApp(tester, settings: settings);
-    // A name can be there twice: the first tile is the leftmost.
-    double first() => tester
-        .widgetList<Text>(
-          find.descendant(
-            of: find.byType(SequenceTiles),
-            matching: find.byType(Text),
-          ),
-        )
-        .map((t) => tester.getCenter(find.byWidget(t)).dx)
-        .reduce(math.min);
-    await tester.tapAt(tester.getCenter(find.byType(RainbowCircle)));
-    await tester.pump(GameController.leadIn);
-    final place = first();
-    await tester.pump(GameController.noteStep);
-    expect(first(), place);
-    await tester.pump(const Duration(seconds: 3));
-    expect(first(), place);
-    await tester.tapAt(sliceAt(tester, player.played.first));
-    await tester.pump();
-    expect(first(), place);
-    await tester.pump(const Duration(seconds: 1));
-  });
-
-  testWidgets('a long sequence goes on under its first note, and the circle '
-      'stays where it was', (tester) async {
+  testWidgets('the staff keeps its size as the sequence grows, and the '
+      'circle stays where it was', (tester) async {
     tester.view.physicalSize = const Size(360, 640) * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -200,30 +173,17 @@ void main() {
       ..longest = 6;
     final player = await pumpApp(tester, settings: settings);
     final circle = tester.getRect(find.byType(RainbowCircle));
-    List<Offset> tiles() => [
-      for (final e
-          in find
-              .descendant(
-                of: find.byType(SequenceTiles),
-                matching: find.byType(Text),
-              )
-              .evaluate())
-        tester.getCenter(find.byWidget(e.widget)),
-    ];
+    final staff = tester.getRect(find.byType(SequenceStaff));
     await tester.tapAt(circle.center);
+    await tester.pump(GameController.leadIn);
+    expect(tester.getRect(find.byType(SequenceStaff)), staff);
     await tester.pump(const Duration(seconds: 4));
-    final four = tiles();
-    expect({for (final t in four) t.dy}, hasLength(1));
     for (final n in List.of(player.played)) {
       await tester.tapAt(sliceAt(tester, n));
       await tester.pump(const Duration(milliseconds: 100));
     }
     await tester.pump(const Duration(seconds: 8));
-    final five = tiles();
-    expect(five, hasLength(5));
-    expect(five.take(4), four);
-    expect(five.last.dx, moreOrLessEquals(four.first.dx, epsilon: 3));
-    expect(five.last.dy, greaterThan(four.first.dy));
+    expect(tester.getRect(find.byType(SequenceStaff)), staff);
     expect(tester.getRect(find.byType(RainbowCircle)), circle);
   });
 

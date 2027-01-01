@@ -52,4 +52,7 @@ abstract final class RoundShape {
 
   /// Corner radius of cards, menus and groups of settings.
   static const radius = 28.0;
+
+  /// A space of the staff under the circle: the room between two lines.
+  static const staffSpace = 12.0;
 }

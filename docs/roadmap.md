@@ -39,9 +39,9 @@ Il codice in comune si **copia**, non si mette in una libreria condivisa: Low En
 
 ## In ordine
 
-1. **La base di Low End** (fatta sul ramo, da provare): tema antracite, note pastello, cerchio tondo, note della sequenza in quadrati stondati, impostazioni, prove.
+1. **La base di Low End** (fatta sul ramo, da provare): tema antracite, note pastello, cerchio tondo, note della sequenza in quadrati stondati (poi sul pentagramma), impostazioni, prove.
 2. **L'identità**: un'icona propria (oggi c'è ancora quella di Flutter) e l'apertura senza lampi. Proposta: il cerchio dei sette colori pastello sull'antracite.
-3. **I brani** (fatti sul ramo, da provare): dieci melodie vere sulle sette note, accanto alle sequenze a caso. Lo stesso gioco, lo stesso schermo, con il ritmo vero del brano; cresce un movimento alla volta, e due note in un movimento entrano insieme, in mezze caselle. Il brano si sceglie nelle impostazioni; titoli stranieri in originale (Luigi, 31/12).
+3. **I brani** (fatti sul ramo, da provare): dieci melodie vere sulle sette note, accanto alle sequenze a caso. Lo stesso gioco, lo stesso schermo, con il ritmo vero del brano; cresce un movimento alla volta, e due note in un movimento entrano insieme. La sequenza si legge su un pentagramma in chiave di violino, come in MuseScore, con le teste nel colore della nota (Luigi, 1/1: le mezze caselle non andavano). Il brano si sceglie nelle impostazioni; titoli stranieri in originale (Luigi, 31/12).
 4. **La pubblicazione**: firma, scheda del Play Store e test interno, con i flussi di lavoro di Low End.
 
 ## Da decidere
