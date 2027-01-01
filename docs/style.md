@@ -28,16 +28,18 @@ Neutral, so that the only colours on the screen are the notes. Five colours in o
 
 Pastels made as Material makes its tonal palettes, in HCT (hue, chroma, tone): `NoteColors` in `theme.dart`.
 
-| | C coral | D butter | E mint | F sky | G periwinkle | A lilac | B pink |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| At rest | `#FFA491` | `#FFE48A` | `#7CD9A3` | `#B1EBFF` | `#A4B9FF` | `#E6D2FF` | `#FAA6E6` |
-| Under a finger | `#EE745C` | `#E1BE36` | `#33B979` | `#5DCCEB` | `#7194FA` | `#C9A5FF` | `#DE7BCB` |
-| Name | `#5F1609` | `#3B2F00` | `#003920` | `#003642` | `#002A77` | `#3D2068` | `#580F50` |
+The colours schools use for the notes the world over (Boomwhackers), in pastels (Luigi, 1/1).
 
-- **At rest**: nearly the same chroma for all (40 to 48), so that none shouts over the others, and light tones (76 to 91).
-- The tones are not all the same on purpose. With one tone, G and A are the same colour to eyes that do not see red, and A and B nearly so to eyes that do not see green: a deeper and a lighter note take turns instead.
-- **Under a finger**: the same hue, a little fuller, 13 tones deeper.
-- **Name**: the same hue at tone 20, not black.
+| | C red | D orange | E yellow | F green | G teal | A indigo | B violet |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| At rest | `#FFA399` | `#FFC698` | `#FFE88A` | `#A1D48A` | `#83EFE5` | `#A5B2FC` | `#E6C5FF` |
+| Under a finger | `#E87367` | `#E89951` | `#DDC034` | `#69B24E` | `#00CBC1` | `#788CF4` | `#C897F1` |
+| Name | `#59100D` | `#4C2700` | `#3A3000` | `#0B3900` | `#003734` | `#0F2274` | `#45196A` |
+
+- **At rest**: nearly the same chroma for all (42, less where a light tone cannot hold it: orange, yellow, violet), so that none shouts over the others, and light tones (74 to 92).
+- The tones are not all the same on purpose. With one tone, neighbours become one colour to eyes that do not see red or green: a deeper and a lighter note take turns instead.
+- **Under a finger**: the same hue, a little fuller, about 14 tones deeper.
+- **Name**: the same hue at tone 20 (18 on red and indigo), not black.
 
 `theme_test.dart` checks the names (4.5 : 1), the ground (3 : 1), and that neighbours, and a note at rest and played, are told apart by normal and by colour-blind eyes.
 

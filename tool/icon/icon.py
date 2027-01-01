@@ -12,7 +12,7 @@ NoteColors (lib/app/palette.dart, lib/app/theme.dart).
 import math, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-REST = ['#FFA491', '#FFE48A', '#7CD9A3', '#B1EBFF', '#A4B9FF', '#E6D2FF', '#FAA6E6']
+REST = ['#FFA399', '#FFC698', '#FFE88A', '#A1D48A', '#83EFE5', '#A5B2FC', '#E6C5FF']
 GROUND = '#1F2022'; TOUCH = '#BDC2C9'; ACTIVE = '#ECEDEF'
 C = 54.0
 def P(r,a): return (C+r*math.cos(a), C+r*math.sin(a))
