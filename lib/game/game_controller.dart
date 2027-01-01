@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../app/settings.dart';
 import '../audio/note_player.dart';
+import 'songs.dart';
 
 /// Where the game is. Only in [yourTurn] (and in free play) can the
 /// circle be played, and only then does it have its colours: in every
@@ -22,7 +23,7 @@ enum Phase {
   /// The child repeats the sequence.
   yourTurn,
 
-  /// A wrong note, crossed out in the tiles: for a moment nothing answers.
+  /// A wrong note, crossed out on the staff: for a moment nothing answers.
   oops,
 
   /// After a mistake, waiting for the middle to be touched, which plays
@@ -45,6 +46,7 @@ class GameController extends ChangeNotifier {
     settings.addListener(_settingsChanged);
     _mode = settings.mode;
     _instrument = settings.instrument;
+    _song = settings.song;
     _active = _activeFor(settings);
     _phase = _mode == GameMode.free ? Phase.free : Phase.ready;
   }
@@ -79,6 +81,14 @@ class GameController extends ChangeNotifier {
   /// empties at once and stays silent for this long.
   static const betweenRounds = Duration(milliseconds: 1200);
 
+  /// A sixteenth of a song: its quarter notes go nearly at the pace of
+  /// [noteStep].
+  static const sixteenth = Duration(milliseconds: 170);
+
+  /// How much of its length a note of a song stays lit, as [noteLit] of
+  /// [noteStep]: the dark rest tells two notes in a row apart.
+  static const songLit = 0.7;
+
   /// How long the star and the lit circle stay at the end of the game.
   static const successHold = Duration(milliseconds: 3000);
 
@@ -86,7 +96,11 @@ class GameController extends ChangeNotifier {
   late Instrument _instrument;
   late int _active;
   late Phase _phase;
+  Song? _song;
+  List<List<SongNote>> _songBeats = const [];
   final _sequence = <int>[];
+  final _lengths = <int>[];
+  final _beats = <int>[];
   int _shown = 0;
   int _done = 0;
   final _played = <int>{};
@@ -117,8 +131,19 @@ class GameController extends ChangeNotifier {
   /// The sequence of this round, by slice.
   List<int> get sequence => List.unmodifiable(_sequence);
 
+  /// The song being played, or null for notes picked at random.
+  Song? get song => _song;
+
+  /// How many notes each beat of [sequence] has, in order: one, or two
+  /// that are drawn together. Notes picked at random have a beat each.
+  List<int> get beats => List.unmodifiable(_beats);
+
+  /// The most beats a sequence of this game will have: room is kept for
+  /// them from the start.
+  int get longestBeats => _song?.beats.length ?? settings.longest;
+
   /// How many notes of the sequence have been heard so far in this
-  /// listening: their tiles are shown.
+  /// listening: their notes are shown.
   int get shown => _shown;
 
   /// How many notes the child has repeated right so far. After a mistake,
@@ -148,17 +173,22 @@ class GameController extends ChangeNotifier {
     _timers.clear();
   }
 
+  /// A song needs every note; otherwise only those chosen are lit.
   static int _activeFor(AppSettings settings) =>
-      math.min(settings.activeCount, settings.instrument.notes);
+      settings.song != null && settings.mode == GameMode.sequence
+      ? settings.instrument.notes
+      : math.min(settings.activeCount, settings.instrument.notes);
 
   void _settingsChanged() {
     if (settings.mode == _mode &&
         settings.instrument == _instrument &&
+        settings.song == _song &&
         _activeFor(settings) == _active) {
       return;
     }
     _mode = settings.mode;
     _instrument = settings.instrument;
+    _song = settings.song;
     _active = _activeFor(settings);
     _reset();
   }
@@ -166,7 +196,7 @@ class GameController extends ChangeNotifier {
   /// Back to the start of the mode: nothing lit, nothing playing.
   void _reset() {
     _cancelTimers();
-    _sequence.clear();
+    _clearSequence();
     _shown = 0;
     _done = 0;
     _played.clear();
@@ -183,9 +213,10 @@ class GameController extends ChangeNotifier {
   void touchMiddle() {
     switch (_phase) {
       case Phase.ready:
-        _sequence.clear();
-        for (var i = 0; i < settings.startLength; i++) {
-          _sequence.add(_nextNote());
+        _clearSequence();
+        _songBeats = _song?.beats ?? const [];
+        for (var i = 0; i < settings.startLength && !_complete; i++) {
+          _addBeat();
         }
         _listen(leadIn);
       case Phase.again:
@@ -197,6 +228,35 @@ class GameController extends ChangeNotifier {
           Phase.success:
         return;
     }
+  }
+
+  void _clearSequence() {
+    _sequence.clear();
+    _lengths.clear();
+    _beats.clear();
+  }
+
+  /// The sequence has every beat it will have: the whole song, or the
+  /// longest sequence chosen.
+  bool get _complete => _song != null
+      ? _beats.length >= _songBeats.length
+      : _sequence.length >= settings.longest;
+
+  /// One beat more: the next of the song, both its notes if it has two, or
+  /// a note picked at random.
+  void _addBeat() {
+    if (_song == null) {
+      _sequence.add(_nextNote());
+      _lengths.add(4);
+      _beats.add(1);
+      return;
+    }
+    final beat = _songBeats[_beats.length];
+    for (final n in beat) {
+      _sequence.add(n.note);
+      _lengths.add(n.length);
+    }
+    _beats.add(beat.length);
   }
 
   /// A random note of those lit, not the same as the last one, so that two
@@ -220,8 +280,12 @@ class GameController extends ChangeNotifier {
     _flashing.clear();
     _wrong = null;
     notifyListeners();
+    // Notes picked at random go at an even pace; a song with its rhythm.
+    var at = lead;
+    var end = lead;
     for (var i = 0; i < _sequence.length; i++) {
-      final at = lead + noteStep * i;
+      final step = _song == null ? noteStep : sixteenth * _lengths[i];
+      final lit = _song == null ? noteLit : step * songLit;
       final note = _sequence[i];
       _after(at, () {
         _played
@@ -231,12 +295,13 @@ class GameController extends ChangeNotifier {
         player.note(note);
         notifyListeners();
       });
-      _after(at + noteLit, () {
+      _after(at + lit, () {
         _played.remove(note);
         notifyListeners();
       });
+      end = at + lit;
+      at += step;
     }
-    final end = lead + noteStep * (_sequence.length - 1) + noteLit;
     _after(end + handOver, () {
       // No sound and no sign of its own: the colours coming back are the
       // child's turn.
@@ -303,10 +368,10 @@ class GameController extends ChangeNotifier {
     }
     // Right to the end: the circle is empty again at once, with no reward
     // in between; the celebration is kept for the end of the game.
-    if (_sequence.length >= settings.longest) {
+    if (_complete) {
       _success();
     } else {
-      _sequence.add(_nextNote());
+      _addBeat();
       _listen(betweenRounds);
       // The note just touched still shows under the finger.
       _light(note);
@@ -341,7 +406,7 @@ class GameController extends ChangeNotifier {
     notifyListeners();
     _after(successHold, () {
       _played.clear();
-      _sequence.clear();
+      _clearSequence();
       _shown = 0;
       _done = 0;
       _phase = Phase.ready;

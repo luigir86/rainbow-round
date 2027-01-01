@@ -15,49 +15,51 @@ abstract final class NoteColors {
   static const inkOnDark = Color(0xFFFAF7F0);
 
   /// The cross over a wrong note: a full red, the only one on the screen, so
-  /// that it stands out on the coral of the C too.
+  /// that it stands out on the red of the C too.
   static const error = Color(0xFFEB3B41);
 
-  /// The notes from C to B, round the rainbow in pastels, with no orange
-  /// (too close to the coral of the C).
+  /// The notes from C to B, round the rainbow in pastels, in the colours
+  /// schools use for them the world over (Boomwhackers: C red, D orange,
+  /// E yellow, F green, G teal, A indigo, B violet; Luigi, 1/1).
   ///
   /// Made as Material makes its tonal palettes: in HCT, all with nearly the
-  /// same chroma (46), so that no note shouts over the others, and light
-  /// (tones 76 to 91). The tones are not all the same on purpose: with one
-  /// tone, the G and the A are one colour to eyes that do not see red. A
-  /// deeper and a lighter note take turns instead (`theme_test.dart`).
+  /// same chroma (42, less where a light tone cannot hold it), so that no
+  /// note shouts over the others, and light (tones 74 to 92). The tones
+  /// are not all the same on purpose: with one tone, neighbours become one
+  /// colour to eyes that do not see red or green. A deeper and a lighter
+  /// note take turns instead (`theme_test.dart`).
   static const rainbow = [
-    Color(0xFFFFA491), // C, coral
-    Color(0xFFFFE48A), // D, butter
-    Color(0xFF7CD9A3), // E, mint
-    Color(0xFFB1EBFF), // F, sky
-    Color(0xFFA4B9FF), // G, periwinkle
-    Color(0xFFE6D2FF), // A, lilac
-    Color(0xFFFAA6E6), // B, pink
+    Color(0xFFFFA399), // C, red
+    Color(0xFFFFC698), // D, orange
+    Color(0xFFFFE88A), // E, yellow
+    Color(0xFFA1D48A), // F, green
+    Color(0xFF83EFE5), // G, teal
+    Color(0xFFA5B2FC), // A, indigo
+    Color(0xFFE6C5FF), // B, violet
   ];
 
   /// Each note while a finger plays it: the same hue, a little fuller and
-  /// 13 tones deeper.
+  /// 14 tones deeper.
   static const played = [
-    Color(0xFFEE745C), // C, coral
-    Color(0xFFE1BE36), // D, butter
-    Color(0xFF33B979), // E, mint
-    Color(0xFF5DCCEB), // F, sky
-    Color(0xFF7194FA), // G, periwinkle
-    Color(0xFFC9A5FF), // A, lilac
-    Color(0xFFDE7BCB), // B, pink
+    Color(0xFFE87367), // C, red
+    Color(0xFFE89951), // D, orange
+    Color(0xFFDDC034), // E, yellow
+    Color(0xFF69B24E), // F, green
+    Color(0xFF00CBC1), // G, teal
+    Color(0xFF788CF4), // A, indigo
+    Color(0xFFC897F1), // B, violet
   ];
 
-  /// The name of each note on its colour: the same hue at tone 20, as
+  /// The name of each note on its colour: the same hue at tone 20 (18 on the red and the indigo), as
   /// Material writes on a colour of a dark theme.
   static const inks = [
-    Color(0xFF5F1609), // C, coral
-    Color(0xFF3B2F00), // D, butter
-    Color(0xFF003920), // E, mint
-    Color(0xFF003642), // F, sky
-    Color(0xFF002A77), // G, periwinkle
-    Color(0xFF3D2068), // A, lilac
-    Color(0xFF580F50), // B, pink
+    Color(0xFF59100D), // C, red
+    Color(0xFF4C2700), // D, orange
+    Color(0xFF3A3000), // E, yellow
+    Color(0xFF0B3900), // F, green
+    Color(0xFF003734), // G, teal
+    Color(0xFF0F2274), // A, indigo
+    Color(0xFF45196A), // B, violet
   ];
 }
 

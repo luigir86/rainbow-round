@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../game/notes.dart';
+import '../game/songs.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/menu_tile.dart';
 import '../widgets/section_group.dart';
@@ -42,6 +43,17 @@ class SettingsPage extends StatelessWidget {
                 ),
                 // Only the game of the sequences has sequences.
                 if (settings.mode == GameMode.sequence) ...[
+                  MenuTile<Song?>(
+                    title: l10n.song,
+                    hint: l10n.songHint,
+                    selected: settings.song,
+                    choices: {
+                      null: l10n.songRandom,
+                      for (final song in Song.values)
+                        song: songTitle(l10n, song),
+                    },
+                    onSelected: (v) => settings.song = v,
+                  ),
                   MenuTile<int>(
                     title: l10n.startLength,
                     selected: settings.startLength,
@@ -51,16 +63,18 @@ class SettingsPage extends StatelessWidget {
                     },
                     onSelected: (v) => settings.startLength = v,
                   ),
-                  MenuTile<int>(
-                    title: l10n.longest,
-                    hint: l10n.longestHint,
-                    selected: settings.longest,
-                    choices: {
-                      for (final n in AppSettings.longestChoices)
-                        n: l10n.noteCount(n),
-                    },
-                    onSelected: (v) => settings.longest = v,
-                  ),
+                  // A song has its own length.
+                  if (settings.song == null)
+                    MenuTile<int>(
+                      title: l10n.longest,
+                      hint: l10n.longestHint,
+                      selected: settings.longest,
+                      choices: {
+                        for (final n in AppSettings.longestChoices)
+                          n: l10n.noteCount(n),
+                      },
+                      onSelected: (v) => settings.longest = v,
+                    ),
                 ],
               ],
             ),
@@ -86,16 +100,18 @@ class SettingsPage extends StatelessWidget {
                   },
                   onSelected: (v) => settings.labels = v,
                 ),
-                MenuTile<int>(
-                  title: l10n.activeSlices,
-                  hint: l10n.activeSlicesHint,
-                  selected: settings.activeCount,
-                  choices: {
-                    for (final n in AppSettings.activeChoices)
-                      n: l10n.noteCount(n),
-                  },
-                  onSelected: (v) => settings.activeCount = v,
-                ),
+                // A song needs every note.
+                if (settings.song == null || settings.mode == GameMode.free)
+                  MenuTile<int>(
+                    title: l10n.activeSlices,
+                    hint: l10n.activeSlicesHint,
+                    selected: settings.activeCount,
+                    choices: {
+                      for (final n in AppSettings.activeChoices)
+                        n: l10n.noteCount(n),
+                    },
+                    onSelected: (v) => settings.activeCount = v,
+                  ),
               ],
             ),
             const SizedBox(height: 24),
@@ -148,3 +164,17 @@ class _Caps extends StatelessWidget {
   Widget build(BuildContext context) =>
       Text(text.toUpperCase(), semanticsLabel: text);
 }
+
+/// The title of [song] in the language of the app.
+String songTitle(AppLocalizations l10n, Song song) => switch (song) {
+  Song.alleMeineEntchen => l10n.songAlleMeineEntchen,
+  Song.fraMartino => l10n.songFraMartino,
+  Song.auClairDeLaLune => l10n.songAuClairDeLaLune,
+  Song.rowYourBoat => l10n.songRowYourBoat,
+  Song.jingleBells => l10n.songJingleBells,
+  Song.maryHadALittleLamb => l10n.songMaryHadALittleLamb,
+  Song.twinkle => l10n.songTwinkle,
+  Song.oldMacDonald => l10n.songOldMacDonald,
+  Song.happyBirthday => l10n.songHappyBirthday,
+  Song.odeToJoy => l10n.songOdeToJoy,
+};

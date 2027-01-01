@@ -60,6 +60,45 @@ class AppLocalizationsEn extends AppLocalizations {
       'Once it is repeated, the game is celebrated and ends.';
 
   @override
+  String get song => 'Song';
+
+  @override
+  String get songHint => 'A song sets its own length and lights every note.';
+
+  @override
+  String get songRandom => 'Random notes';
+
+  @override
+  String get songAlleMeineEntchen => 'Alle meine Entchen';
+
+  @override
+  String get songFraMartino => 'Frère Jacques';
+
+  @override
+  String get songAuClairDeLaLune => 'Au clair de la lune';
+
+  @override
+  String get songRowYourBoat => 'Row, Row, Row Your Boat';
+
+  @override
+  String get songJingleBells => 'Jingle Bells';
+
+  @override
+  String get songMaryHadALittleLamb => 'Mary Had a Little Lamb';
+
+  @override
+  String get songTwinkle => 'Twinkle, Twinkle, Little Star';
+
+  @override
+  String get songOldMacDonald => 'Old MacDonald';
+
+  @override
+  String get songHappyBirthday => 'Happy Birthday';
+
+  @override
+  String get songOdeToJoy => 'Ode to Joy';
+
+  @override
   String noteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

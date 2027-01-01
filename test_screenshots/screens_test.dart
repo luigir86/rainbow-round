@@ -12,6 +12,7 @@ import 'package:rainbow_round/app/settings.dart';
 import 'package:rainbow_round/audio/note_player.dart';
 import 'package:rainbow_round/game/game_controller.dart';
 import 'package:rainbow_round/game/notes.dart';
+import 'package:rainbow_round/game/songs.dart';
 import 'package:rainbow_round/widgets/rainbow_circle.dart';
 import 'package:rainbow_round/widgets/xylophone.dart';
 
@@ -31,6 +32,7 @@ void main() {
       for (final weight in ['Regular', 'Medium', 'Bold'])
         'assets/fonts/GoogleSansFlexRounded-$weight.ttf',
     ]);
+    await loadFont('Leland', ['assets/fonts/Leland.otf']);
     final sdk = File(Platform.resolvedExecutable)
         .parent
         .parent
@@ -172,6 +174,55 @@ void main() {
         settings: AppSettings()
           ..startLength = 4
           ..instrument = instrument,
+        size: size,
+      ),
+    );
+  }
+
+  // Songs, near their end: [played] notes of the last round repeated.
+  for (final (name, size, song, played, labels) in const [
+    ('16_song_row', Size(412, 915), Song.rowYourBoat, 4, NoteLabels.solfege),
+    ('17_song_ode', Size(412, 915), Song.odeToJoy, 9, NoteLabels.solfege),
+    ('18_song_ode_small', Size(360, 640), Song.odeToJoy, 9, NoteLabels.solfege),
+    (
+      '19_song_birthday',
+      Size(412, 915),
+      Song.happyBirthday,
+      3,
+      NoteLabels.letters,
+    ),
+    (
+      '20_song_ode_landscape',
+      Size(915, 412),
+      Song.odeToJoy,
+      9,
+      NoteLabels.solfege,
+    ),
+  ]) {
+    testWidgets(
+      name,
+      (tester) => shoot(
+        tester,
+        name,
+        (player) async {
+          await tester.tapAt(tester.getCenter(find.byType(RainbowCircle)));
+          final beats = song.beats;
+          for (var length = 4; length <= beats.length; length++) {
+            await tester.pump(const Duration(seconds: 20));
+            final notes = beats.take(length).expand((b) => b).length;
+            final heard = player.played.sublist(player.played.length - notes);
+            final last = length == beats.length;
+            for (final n in heard.take(last ? played : notes)) {
+              await tester.tapAt(sliceAt(tester, n));
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+          }
+          await tester.pump(const Duration(milliseconds: 500));
+        },
+        settings: AppSettings()
+          ..startLength = 4
+          ..labels = labels
+          ..song = song,
         size: size,
       ),
     );

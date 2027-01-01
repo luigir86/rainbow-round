@@ -40,6 +40,7 @@ flutter:
   assets:
     - assets/piano/
     - assets/fonts/OFL-GoogleSansFlex.txt
+    - assets/fonts/OFL-Leland.txt
 
   # Google Sans Flex, the font of Material 3 Expressive, with ROND at 100:
   # three weights cut from the variable font, Latin letters only.
@@ -52,3 +53,7 @@ flutter:
           weight: 500
         - asset: assets/fonts/GoogleSansFlexRounded-Bold.ttf
           weight: 700
+    # MuseScore's music font (SMuFL), for the clef and the notes.
+    - family: Leland
+      fonts:
+        - asset: assets/fonts/Leland.otf
