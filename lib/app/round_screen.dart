@@ -56,6 +56,12 @@ class RoundScreen extends StatelessWidget {
               game: game,
               labels: labels,
               spokenLabels: spoken,
+              // Under the instrument the staff leaves it most of the
+              // height; beside the circle it has the whole of it.
+              maxHeight: !xylophone && landscape
+                  ? double.infinity
+                  : MediaQuery.sizeOf(context).height *
+                        (xylophone ? 0.18 : 0.42),
             );
             // Seven bars side by side need nearly the whole width of a narrow
             // phone to be as wide as a finger.

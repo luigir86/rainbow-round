@@ -20,11 +20,15 @@ class SequenceStaff extends StatelessWidget {
     required this.game,
     required this.labels,
     required this.spokenLabels,
+    this.maxHeight = double.infinity,
   });
 
   final GameController game;
   final NoteLabels labels;
   final NoteLabels spokenLabels;
+
+  /// The most height the staff may take: smaller, it is drawn smaller.
+  final double maxHeight;
 
   /// A staff space: the room between two lines.
   static const space = RoundShape.staffSpace;
@@ -56,7 +60,7 @@ class SequenceStaff extends StatelessWidget {
               heightFactor: 1,
               child: SizedBox(
                 width: math.min(layout.width, constraints.maxWidth),
-                height: layout.height,
+                height: math.min(layout.height, maxHeight),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.topCenter,
@@ -101,8 +105,8 @@ class StaffLayout {
   }
 
   /// The layout of the whole of [game]: its song, or its longest sequence
-  /// of quarter notes. On a narrow screen the staff is a little smaller, so
-  /// that a song still takes two lines and leaves the circle its room.
+  /// of quarter notes, always on three lines (Luigi). On a narrow screen the
+  /// staff is a little smaller, so that every line fits.
   factory StaffLayout.forGame(
     GameController game, {
     required double maxWidth,
@@ -116,7 +120,7 @@ class StaffLayout {
         names: names,
         space: space,
       );
-      if (layout.systems.length <= 2) break;
+      if (layout.width <= maxWidth) break;
     }
     return layout;
   }
@@ -182,6 +186,9 @@ class StaffLayout {
 
   final double space;
 
+  /// How many lines of staff there are, always.
+  static const lines = 3;
+
   /// The lines of music, from the top.
   final systems = <StaffSystem>[];
 
@@ -246,28 +253,51 @@ class StaffLayout {
     }
     if (group.isNotEmpty) groups.add(group);
 
-    final limit = maxWidth / space;
     double start(bool first) =>
         0.4 + _clef + (first && meter != null ? _meter : 0) + 0.4;
     double groupWidth(List<int> g) =>
         g.fold(0.0, (w, n) => w + _slot(n)) +
         (barsAfter.contains(g.last) ? _barGap : 0);
 
-    var x = start(true);
-    var lines = [<List<int>>[]];
-    for (final g in groups) {
-      final w = groupWidth(g);
-      if (lines.last.isNotEmpty && x + w > limit) {
-        lines.add([]);
-        x = start(false);
+    // Three lines, with the groups shared so that the longest line is as
+    // short as it can be.
+    final n = groups.length;
+    final k = math.min(StaffLayout.lines, n);
+    double lineWidth(int from, int to) {
+      var w = start(from == 0);
+      for (var g = from; g < to; g++) {
+        w += groupWidth(groups[g]);
       }
-      lines.last.add(g);
-      x += w;
+      return w;
     }
-    lines = [
-      for (final l in lines)
-        if (l.isNotEmpty) l,
-    ];
+
+    var best = double.infinity;
+    var cuts = <int>[];
+    void search(int from, int left, List<int> chosen, double widest) {
+      if (widest >= best) return;
+      if (left == 1) {
+        final w = math.max(widest, lineWidth(from, n));
+        if (w < best) {
+          best = w;
+          cuts = [...chosen, n];
+        }
+        return;
+      }
+      for (var to = from + 1; to <= n - left + 1; to++) {
+        search(to, left - 1, [
+          ...chosen,
+          to,
+        ], math.max(widest, lineWidth(from, to)));
+      }
+    }
+
+    search(0, k, [], 0);
+    final lines = <List<List<int>>>[];
+    var from = 0;
+    for (final to in cuts) {
+      lines.add(groups.sublist(from, to));
+      from = to;
+    }
 
     width = 0;
     for (var s = 0; s < lines.length; s++) {
@@ -296,6 +326,18 @@ class StaffLayout {
       system.end = at * space;
       width = math.max(width, system.end);
       systems.add(system);
+    }
+    // Lines with no music yet still show the staff and its clef.
+    while (systems.length < StaffLayout.lines) {
+      systems.add(
+        StaffSystem(top: systems.length * systemHeight, clefX: 0.4 * space),
+      );
+    }
+    // Every staff as long as the longest, but the last of a song, which
+    // ends at its double bar; random notes have a staff of a fair length.
+    if (!finalBar) width = math.max(width, 24 * space);
+    for (final system in systems) {
+      if (system.finalBar == null) system.end = width;
     }
     height = systems.length * systemHeight;
   }
